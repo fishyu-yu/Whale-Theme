@@ -9,7 +9,7 @@
 
 ## 发版
 
-1. 更新根目录与 `ez-theme-r/` 的 `package.json`、对应锁文件、`ez-theme-r/CHANGELOG.WHALE.md`，保持版本一致。
+1. 更新根目录与 `ez-theme-r/` 的 `package.json`、对应锁文件、`ez-theme-r/CHANGELOG.WHALE.md` 和 `RELEASE_NOTES.md`，保持版本一致。
 2. 运行 `npm --prefix ez-theme-r ci --ignore-scripts` 和 `npm run release`，核对 `release/SHA256SUMS.txt`。
 3. 提交并推送 `main`。为同一提交创建并推送 `v<版本号>` 标签，例如 `v2.1.4`。
 4. GitHub Actions 在每次推送和手动运行时提供可下载的构建产物；版本标签会自动创建 GitHub Release，附上安装 ZIP 和 SHA-256 文件。
