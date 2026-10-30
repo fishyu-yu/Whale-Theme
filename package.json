@@ -1,0 +1,13 @@
+{
+  "name": "xboard-whale-network-theme",
+  "version": "2.1.4",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix ez-theme-r run serve -- --host 127.0.0.1 --port 4181",
+    "build": "npm --prefix ez-theme-r run build",
+    "test": "npm --prefix ez-theme-r test",
+    "package": "npm --prefix ez-theme-r run package:xboard",
+    "verify:package": "node scripts/verify-package.mjs",
+    "release": "npm run package && npm run verify:package"
+  }
+}

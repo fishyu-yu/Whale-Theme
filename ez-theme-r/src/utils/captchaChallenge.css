@@ -1,0 +1,92 @@
+.whale-captcha-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(10, 20, 35, .58);
+  overflow-y: auto;
+  box-sizing: border-box;
+  animation: whale-captcha-backdrop-in 220ms ease-out both;
+}
+.whale-captcha-open { overflow: hidden; }
+.whale-captcha-dialog {
+  position: relative;
+  overflow: hidden;
+  width: min(100%, 390px);
+  box-sizing: border-box;
+  padding: clamp(16px, 4vw, 24px);
+  border-radius: 16px;
+  background: var(--card-background, #fff);
+  color: var(--text-color, #1a2737);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .22);
+  transform-origin: center;
+  animation: whale-captcha-dialog-in 280ms cubic-bezier(.16, 1, .3, 1) both;
+}
+.whale-captcha-overlay[data-closing] { pointer-events: none; }
+.whale-captcha-progress {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 16px 16px 0 0;
+  background: rgba(66, 133, 244, .18);
+  opacity: 0;
+  transition: opacity 160ms ease;
+  pointer-events: none;
+}
+.whale-captcha-dialog[data-loading="true"] .whale-captcha-progress { opacity: 1; }
+.whale-captcha-progress::before, .whale-captcha-progress::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #4285f4;
+  transform: translateX(-100%) scaleX(.2);
+  transform-origin: left;
+}
+.whale-captcha-dialog[data-loading="true"] .whale-captcha-progress::before { animation: whale-captcha-progress-leading 1.8s cubic-bezier(.4, 0, .2, 1) infinite; }
+.whale-captcha-dialog[data-loading="true"] .whale-captcha-progress::after { animation: whale-captcha-progress-trailing 1.8s cubic-bezier(.4, 0, .2, 1) infinite; }
+.whale-captcha-dialog header { display: flex; align-items: center; justify-content: space-between; }
+.whale-captcha-dialog h2 { margin: 0; font-size: 20px; }
+.whale-captcha-dialog p { margin: 12px 0 18px; font-size: 13px; opacity: .7; }
+.whale-captcha-close { width: 36px; height: 36px; border: 0; background: transparent; color: inherit; font-size: 26px; line-height: 1; cursor: pointer; }
+.whale-captcha-widget { min-height: 64px; display: flex; justify-content: center; width: 100%; }
+.whale-captcha-widget > div { width: 100%; }
+.whale-captcha-widget > div > div { margin-inline: auto; }
+.whale-captcha-widget.is-ready { animation: whale-captcha-widget-in 220ms ease-out both; }
+.whale-captcha-status, .whale-captcha-error { padding: 12px 0; font-size: 13px; text-align: center; }
+.whale-captcha-error { color: #c44343; }
+.whale-captcha-retry { display: block; margin: 12px auto 0; padding: 10px 20px; border: 0; border-radius: 999px; background: var(--text-color, #1a2737); color: var(--card-background, #fff); cursor: pointer; }
+.whale-captcha-dialog button:focus-visible { outline: 2px solid #2597c8; outline-offset: 3px; }
+.whale-captcha-dialog [hidden] { display: none; }
+
+@keyframes whale-captcha-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes whale-captcha-dialog-in {
+  from { opacity: 0; transform: translateY(16px) scale(.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes whale-captcha-widget-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes whale-captcha-progress-leading {
+  0% { transform: translateX(-40%) scaleX(.2); }
+  55% { transform: translateX(35%) scaleX(.55); }
+  100% { transform: translateX(110%) scaleX(.2); }
+}
+@keyframes whale-captcha-progress-trailing {
+  0%, 25% { transform: translateX(-100%) scaleX(.15); }
+  75% { transform: translateX(10%) scaleX(.4); }
+  100% { transform: translateX(110%) scaleX(.2); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .whale-captcha-overlay, .whale-captcha-dialog, .whale-captcha-widget.is-ready,
+  .whale-captcha-progress::before, .whale-captcha-progress::after { animation: none !important; }
+  .whale-captcha-progress { transition: none; }
+  .whale-captcha-dialog[data-loading="true"] .whale-captcha-progress::before { transform: scaleX(.45); }
+  .whale-captcha-dialog[data-loading="true"] .whale-captcha-progress::after { opacity: 0; }
+}

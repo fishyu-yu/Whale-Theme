@@ -1,0 +1,24 @@
+--- a/app/Services/MailService.php
++++ b/app/Services/MailService.php
+@@ -281,8 +281,19 @@
+             $dbTemplate = ($cached === 'none') ? null : $cached;
+         }
+ 
+-        try {
+-            if ($dbTemplate) {
++        try {
++            // Whale Network: refresh the mailer after loading the current settings.
++            $fromAddress = trim((string) (admin_setting('email_from_address') ?: config('mail.from.address')));
++            if ($fromAddress === '') {
++                throw new \RuntimeException('Mail sender address is empty. Configure email_from_address.');
++            }
++            $fromName = (string) (admin_setting('app_name') ?: config('mail.from.name', 'XBoard'));
++            Config::set('mail.from.address', $fromAddress);
++            Config::set('mail.from.name', $fromName);
++            Mail::purge();
++            Mail::alwaysFrom($fromAddress, $fromName);
++
++            if ($dbTemplate) {
+                 $renderVars = self::buildSafeVars($templateValue);
+                 $renderedSubject = self::renderPlaceholders($dbTemplate->subject, $renderVars);
+                 $renderedContent = self::renderPlaceholders($dbTemplate->content, $renderVars);
