@@ -1,4 +1,4 @@
-# Whale Network 2.1.4 · EZ-THEME-R 二次开发
+# Whale Network 2.1.5 · EZ-THEME-R 二次开发
 
 以 [codeman857/EZ-THEME-R](https://github.com/codeman857/EZ-THEME-R) 的 Vue 3 工程为基底，参考 [Elegant Theme 官方展示](https://docs.elegant.wiki/zh-CN) 的白色留白、黑色胶囊按钮、顶部菜单、青蓝纹理横幅和账户卡片布局。纹理和品牌标识为本项目生成的 SVG；未复制 Elegant 的图片和代码。
 
@@ -22,11 +22,11 @@ npm run build
 npm run package:xboard
 ```
 
-`build` 生成独立站点 `dist/`；`package:xboard` 重新构建 Xboard 资源并生成父目录 `release/Whale-Network-Xboard-v2.1.4.zip`。主题安装目录及发布路径由 `theme-release.cjs` 统一声明，版本号读取 `package.json`；打包前校验父工程版本一致。
+`build` 生成独立站点 `dist/`；`package:xboard` 重新构建 Xboard 资源并生成父目录 `release/Whale-Network-Xboard-v2.1.5.zip`。主题安装目录及发布路径由 `theme-release.cjs` 统一声明，版本号读取 `package.json`；打包前校验父工程版本一致。
 
 ## 安装到 Xboard
 
-1. 保留当前主题配置，上传 `Whale-Network-Xboard-v2.1.4.zip`。
+1. 保留当前主题配置，上传 `Whale-Network-Xboard-v2.1.5.zip`。
 2. 在 Xboard 后台主题设置中**切换并启用 Whale-Network**。上传文件本身不会把静态资源复制到公开目录，切换主题才会执行这一步。旧版 **Whale Network** 与新版是不同主题，首次切换时重新填写需要保留的配置。
 3. 设置品牌、Logo、默认外观和横幅文案。若面板不是人民币币种，还需设置「访客套餐价格币种符号」；登录后落地页会优先读取面板币种。同域 API 保持 `/api/v1`；外部客服地址留空时使用工单。
 4. 保存后刷新页面；有 CDN 时刷新主题资源缓存。

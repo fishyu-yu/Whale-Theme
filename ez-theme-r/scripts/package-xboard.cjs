@@ -32,7 +32,36 @@ for(const match of index.matchAll(/(?:src|href)="(\/theme\/[^"?#]+)"/g)) {
   if (!match[1].startsWith(publicPath)) throw new Error('Unexpected theme resource path: '+match[1]);
   readFileSync(join(source,decodeURIComponent(match[1].slice(publicPath.length))));
 }
-const blade=php+index.replace(/<title>[\s\S]*?<\/title>/,'<title>{{ $displayBrand }}</title>').replace('href="./whale-logo.svg"','href="'+publicPath+'whale-logo.svg"').replace('</head>',runtime+'</head>').replace('<div id="app"></div>','<div id="app"><div style="min-height:100svh;display:grid;place-items:center;color:#85888e;font:13px system-ui">正在加载 {{ $displayBrand }}…</div></div>');
+const bootStyles=`<style>
+.whale-boot{position:fixed;inset:0;z-index:9999;display:grid;place-content:center;justify-items:center;padding:32px;text-align:center;background:var(--whale-boot-bg,#fff);color:var(--whale-boot-ink,#17191c);font:13px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+.whale-boot-visual{position:relative;display:grid;place-items:center;width:104px;height:104px;margin-bottom:26px}
+.whale-boot-halo{position:absolute;inset:14px;border-radius:28px;background:radial-gradient(circle at 50% 45%,#2497b53d,#2497b500 70%);animation:whale-boot-breathe 3.6s ease-in-out infinite}
+.whale-boot-ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.whale-boot-ring circle{fill:none}
+.whale-boot-track{stroke:var(--whale-boot-line,#e7e9ec);stroke-width:1}
+.whale-boot-arc{stroke:#2497b5;stroke-width:1.2;stroke-linecap:round;stroke-dasharray:22 78;animation:whale-boot-spin 2.6s linear infinite}
+.whale-boot-whale{position:relative;width:46px;height:46px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:square;stroke-linejoin:miter;animation:whale-boot-float 3.6s ease-in-out 1.6s infinite}
+.whale-boot-whale path{stroke-dasharray:100;stroke-dashoffset:100;animation:whale-boot-draw 1.5s cubic-bezier(.6,.05,.3,1) forwards}
+.whale-boot-whale path+path{animation-delay:.28s}
+.whale-boot-brand{font-size:15px;font-weight:600;letter-spacing:.045em;opacity:0;animation:whale-boot-rise .8s ease .35s forwards}
+.whale-boot-caption{display:inline-flex;align-items:center;gap:3px;margin-top:9px;color:var(--whale-boot-muted,#85888e);font-size:11px;letter-spacing:.16em;opacity:0;animation:whale-boot-rise .8s ease .5s forwards}
+.whale-boot-caption i{width:3px;height:3px;border-radius:50%;background:currentColor;animation:whale-boot-dot 1.2s ease-in-out infinite}
+.whale-boot-caption i:nth-child(2){animation-delay:.15s}
+.whale-boot-caption i:nth-child(3){animation-delay:.3s}
+.whale-boot-bar{position:relative;display:block;width:104px;height:2px;margin-top:22px;overflow:hidden;border-radius:2px;background:var(--whale-boot-line,#e7e9ec);opacity:0;animation:whale-boot-rise .8s ease .65s forwards}
+.whale-boot-bar i{position:absolute;top:0;left:0;width:36%;height:100%;border-radius:inherit;background:#2497b5;animation:whale-boot-sweep 1.8s ease-in-out infinite}
+@keyframes whale-boot-breathe{50%{opacity:.5;transform:scale(.92)}}
+@keyframes whale-boot-spin{to{stroke-dashoffset:-100}}
+@keyframes whale-boot-float{50%{transform:translateY(-4px)}}
+@keyframes whale-boot-draw{to{stroke-dashoffset:0}}
+@keyframes whale-boot-rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes whale-boot-dot{0%,100%{opacity:.2}50%{opacity:1}}
+@keyframes whale-boot-sweep{0%{transform:translateX(-110%)}100%{transform:translateX(300%)}}
+@media (prefers-color-scheme:dark){.whale-boot{--whale-boot-bg:#0f1216;--whale-boot-ink:#f0f1f3;--whale-boot-muted:#8d9299;--whale-boot-line:#262b31}.whale-boot-halo{background:radial-gradient(circle at 50% 45%,#5cc3da2e,#5cc3da00 70%)}.whale-boot-arc,.whale-boot-bar i{stroke:#5cc3da;background:#5cc3da}}
+@media (prefers-reduced-motion:reduce){.whale-boot *{animation:none!important}.whale-boot-brand,.whale-boot-caption,.whale-boot-bar{opacity:1}.whale-boot-whale path{stroke-dashoffset:0}.whale-boot-bar i{width:100%;opacity:.35}}
+</style>`;
+const bootLoader=`<div id="app"><div class="whale-boot" role="status" aria-live="polite"><div class="whale-boot-visual" aria-hidden="true"><span class="whale-boot-halo"></span><svg class="whale-boot-ring" viewBox="0 0 96 96" fill="none"><circle class="whale-boot-track" cx="48" cy="48" r="45"/><circle class="whale-boot-arc" cx="48" cy="48" r="45" pathLength="100"/></svg><svg class="whale-boot-whale" viewBox="0 0 48 48" fill="none"><path pathLength="100" d="M5 9h6l4 4 4-4h6l-5 8v6h14l9 9v4l-7 7H20L10 33V17Z"/><path pathLength="100" d="m26 31-3 6 7-3M35 31h2"/></svg></div><strong class="whale-boot-brand">{{ $displayBrand }}</strong><span class="whale-boot-caption">正在加载<i></i><i></i><i></i></span><span class="whale-boot-bar" aria-hidden="true"><i></i></span></div></div>`;
+const blade=php+index.replace(/<title>[\s\S]*?<\/title>/,'<title>{{ $displayBrand }}</title>').replace('href="./whale-logo.svg"','href="'+publicPath+'whale-logo.svg"').replace('</head>',bootStyles+runtime+'</head>').replace('<div id="app"></div>',bootLoader);
 writeFileSync(join(source,'dashboard.blade.php'),blade);
 writeFileSync(join(source,'config.json'),JSON.stringify(metadata,null,2));
 copyFileSync(join(root,'README.WHALE.md'),join(source,'README.WHALE.md'));
