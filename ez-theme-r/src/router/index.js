@@ -494,6 +494,22 @@ const routes = [
 
       {
 
+        path: 'order/:tradeNo',
+
+        redirect: to => ({ path: '/payment', query: { trade_no: to.params.tradeNo } })
+
+      },
+
+      {
+
+        path: 'order',
+
+        redirect: '/orders'
+
+      },
+
+      {
+
         path: 'tickets',
 
         name: 'TicketList',
