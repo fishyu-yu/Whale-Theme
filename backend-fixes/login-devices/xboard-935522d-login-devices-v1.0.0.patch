@@ -1,0 +1,255 @@
+diff --git a/app/Http/Controllers/V1/Passport/AuthController.php b/app/Http/Controllers/V1/Passport/AuthController.php
+index 54644261bda71f082c980e26dc9ffbcfa66c8448..45941ddef6c1d90afddd84eecec63469d5c18007 100644
+--- a/app/Http/Controllers/V1/Passport/AuthController.php
++++ b/app/Http/Controllers/V1/Passport/AuthController.php
+@@ -63,7 +63,7 @@ class AuthController extends Controller
+         }
+ 
+         $authService = new AuthService($result);
+-        return $this->success($authService->generateAuthData());
++        return $this->success($authService->generateAuthData($request));
+     }
+ 
+     /**
+@@ -81,7 +81,7 @@ class AuthController extends Controller
+         }
+ 
+         $authService = new AuthService($result);
+-        return $this->success($authService->generateAuthData());
++        return $this->success($authService->generateAuthData($request));
+     }
+ 
+     /**
+@@ -121,7 +121,7 @@ class AuthController extends Controller
+             $authService = new AuthService($user);
+ 
+             return response()->json([
+-                'data' => $authService->generateAuthData()
++                'data' => $authService->generateAuthData($request)
+             ]);
+         }
+ 
+diff --git a/app/Http/Controllers/V1/User/UserController.php b/app/Http/Controllers/V1/User/UserController.php
+index c5619880902741213c1c1c724967e80d33832fd2..823713891c8783ea0ddbafc861af0f815c783ce5 100644
+--- a/app/Http/Controllers/V1/User/UserController.php
++++ b/app/Http/Controllers/V1/User/UserController.php
+@@ -34,14 +34,30 @@ class UserController extends Controller
+     {
+         $user = $request->user();
+         $authService = new AuthService($user);
+-        return $this->success($authService->getSessions());
++        return $this->success($authService->getSessions())->header('Cache-Control', 'private, no-store');
+     }
+ 
+     public function removeActiveSession(Request $request)
+     {
+         $user = $request->user();
+         $authService = new AuthService($user);
+-        return $this->success($authService->removeSession($request->input('session_id')));
++        $sessionId = $request->input('session_id');
++
++        if ($sessionId === 'current') {
++            return $authService->removeCurrentSession()
++                ? $this->success(true)
++                : $this->fail([403, __('No current personal access token')]);
++        }
++
++        $id = is_int($sessionId) || is_string($sessionId)
++            ? filter_var($sessionId, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]])
++            : false;
++
++        if ($id === false) {
++            return $this->fail([422, __('Invalid session ID')]);
++        }
++
++        return $this->success($authService->removeSession($id));
+     }
+ 
+     public function checkLogin(Request $request)
+diff --git a/app/Services/Auth/LoginSessionMetadata.php b/app/Services/Auth/LoginSessionMetadata.php
+new file mode 100644
+index 0000000000000000000000000000000000000000..d1e47638bec24bb8e5a6fb671446a7d7d624f632
+--- /dev/null
++++ b/app/Services/Auth/LoginSessionMetadata.php
+@@ -0,0 +1,48 @@
++<?php
++
++namespace App\Services\Auth;
++
++use Illuminate\Http\Request;
++use Symfony\Component\HttpFoundation\Exception\ConflictingHeadersException;
++
++final class LoginSessionMetadata
++{
++    private const LEGACY_APP_UA = 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36';
++    private const MAX_UA_BYTES = 512;
++
++    /** @return array{login_ip: ?string, login_ua: ?string, login_client_type: string} */
++    public static function fromRequest(Request $request): array
++    {
++        try {
++            $ip = $request->ip(); // Resolved by Laravel's trusted-proxy middleware.
++        } catch (ConflictingHeadersException) {
++            $ip = null;
++        }
++
++        $ua = (string) $request->userAgent();
++        $ua = mb_check_encoding($ua, 'UTF-8') && !preg_match('/[\x00-\x08\x0A-\x1F\x7F]/', $ua)
++            ? trim(mb_strcut($ua, 0, self::MAX_UA_BYTES, 'UTF-8'))
++            : '';
++
++        return [
++            'login_ip' => is_string($ip) && filter_var($ip, FILTER_VALIDATE_IP) !== false ? $ip : null,
++            'login_ua' => $ua !== '' ? $ua : null,
++            'login_client_type' => self::clientType($ua, $request),
++        ];
++    }
++
++    private static function clientType(string $ua, Request $request): string
++    {
++        if (preg_match('~(?:^|[ \t])WhaleNetworkApp/\d+(?:\.\d+)*(?=[ \t]|$)~i', $ua)) {
++            return 'app';
++        }
++
++        $browserUa = preg_match('~^Mozilla/\d+(?:\.\d+)*[ \t].*(?<!\S)(?:Chrome|CriOS|Chromium|Edg|EdgA|EdgiOS|Edge|Firefox|FxiOS|Safari|OPR|Opera|SamsungBrowser)/\d~i', $ua);
++        // Older native clients sent this exact browser-looking UA. Only call
++        // it Web when browser Fetch Metadata corroborates the UA.
++        $browserFetch = in_array($request->header('Sec-Fetch-Mode'), ['cors', 'same-origin', 'no-cors', 'navigate'], true)
++            && in_array($request->header('Sec-Fetch-Site'), ['same-origin', 'same-site', 'cross-site', 'none'], true);
++
++        return $browserUa && ($ua !== self::LEGACY_APP_UA || $browserFetch) ? 'web' : 'unknown';
++    }
++}
+diff --git a/app/Services/AuthService.php b/app/Services/AuthService.php
+index 299f6101f910518e04ec3fd2b08dcad194656a4b..14ebe4632764c360a77293b1ab8bce9a6deeb663 100644
+--- a/app/Services/AuthService.php
++++ b/app/Services/AuthService.php
+@@ -3,8 +3,11 @@
+ namespace App\Services;
+ 
+ use App\Models\User;
++use App\Services\Auth\LoginSessionMetadata;
++use Illuminate\Http\Request;
+ use Illuminate\Support\Str;
+ use Laravel\Sanctum\PersonalAccessToken;
++use RuntimeException;
+ 
+ class AuthService
+ {
+@@ -15,14 +18,18 @@ class AuthService
+         $this->user = $user;
+     }
+ 
+-    public function generateAuthData(): array
++    public function generateAuthData(?Request $request = null): array
+     {
+-        // Create a new Sanctum token with device info
+-        $token = $this->user->createToken(
+-            Str::random(20), // token name (device identifier)
+-            ['*'], // abilities
+-            now()->addYear() // expiration
+-        );
++        $metadata = $request === null ? null : LoginSessionMetadata::fromRequest($request);
++        $token = $this->user->tokens()->getRelated()->getConnection()->transaction(function () use ($metadata) {
++            $token = $this->user->createToken(Str::random(20), ['*'], now()->addYear());
++
++            if ($metadata !== null && !$token->accessToken->forceFill($metadata)->save()) {
++                throw new RuntimeException('Could not save login session metadata');
++            }
++
++            return $token;
++        });
+ 
+         // Format token: remove ID prefix and add Bearer
+         $tokenParts = explode('|', $token->plainTextToken);
+@@ -37,12 +44,58 @@ class AuthService
+ 
+     public function getSessions(): array
+     {
+-        return $this->user->tokens()->get()->toArray();
++        $currentId = $this->currentSessionId();
++        $now = now();
++        $expiration = config('sanctum.expiration'); // Same minutes (or null) as Sanctum's guard.
++        $tokens = $this->user->tokens()
++            ->where(fn ($query) => $query->whereNull('expires_at')->orWhere('expires_at', '>', $now))
++            ->orderByDesc('created_at')
++            ->orderByDesc('id');
++
++        if ($expiration) {
++            $tokens->where('created_at', '>', $now->copy()->subMinutes($expiration));
++        }
++
++        return $tokens->get(['id', 'login_ip', 'login_ua', 'login_client_type', 'created_at', 'expires_at'])
++            ->map(function (PersonalAccessToken $token) use ($currentId, $expiration) {
++                $created = $token->created_at;
++                $expires = $token->expires_at;
++                $globalExpires = $expiration ? $created?->copy()->addMinutes($expiration) : null;
++                if ($globalExpires !== null && ($expires === null || $globalExpires->lt($expires))) {
++                    $expires = $globalExpires;
++                }
++
++                return [
++                    'id' => $token->getKey(),
++                    'ip' => $token->login_ip,
++                    'ua' => $token->login_ua,
++                    'client_type' => $token->login_client_type ?? 'unknown',
++                    'created_at' => $created?->toISOString(),
++                    // On newly issued tokens, creation is the recorded login time.
++                    'login_at' => $token->login_client_type !== null ? $created?->toISOString() : null,
++                    'expires_at' => $expires?->toISOString(),
++                    'is_current' => $currentId !== null && $token->getKey() === $currentId,
++                ];
++            })->all();
++    }
++
++    private function currentSessionId(): int|string|null
++    {
++        $token = $this->user->currentAccessToken();
++
++        return $token instanceof PersonalAccessToken && $token->exists ? $token->getKey() : null;
++    }
++
++    public function removeCurrentSession(): bool
++    {
++        $id = $this->currentSessionId();
++
++        return $id !== null && $this->user->tokens()->whereKey($id)->delete() > 0;
+     }
+ 
+-    public function removeSession(string $sessionId): bool
++    public function removeSession(int|string $sessionId): bool
+     {
+-        $this->user->tokens()->where('id', $sessionId)->delete();
++        $this->user->tokens()->whereKey($sessionId)->delete();
+         return true;
+     }
+ 
+diff --git a/database/migrations/2026_11_20_000001_add_login_metadata_to_personal_access_tokens.php b/database/migrations/2026_11_20_000001_add_login_metadata_to_personal_access_tokens.php
+new file mode 100644
+index 0000000000000000000000000000000000000000..cc042986c02d798cef2b7c790c8059a69e27452b
+--- /dev/null
++++ b/database/migrations/2026_11_20_000001_add_login_metadata_to_personal_access_tokens.php
+@@ -0,0 +1,23 @@
++<?php
++
++use Illuminate\Database\Migrations\Migration;
++use Illuminate\Database\Schema\Blueprint;
++use Illuminate\Support\Facades\Schema;
++
++return new class extends Migration {
++    public function up(): void
++    {
++        Schema::table('personal_access_tokens', function (Blueprint $table) {
++            $table->string('login_ip', 45)->nullable();
++            $table->string('login_ua', 512)->nullable();
++            $table->string('login_client_type', 7)->nullable();
++        });
++    }
++
++    public function down(): void
++    {
++        Schema::table('personal_access_tokens', function (Blueprint $table) {
++            $table->dropColumn(['login_ip', 'login_ua', 'login_client_type']);
++        });
++    }
++};

@@ -263,8 +263,28 @@ export function getUserInfo() {
 }
 
 
+// A sign-out must work locally even if the panel or its session patch is
+// unavailable. Capture only this login's bearer token before clearing it.
+export function revokeCurrentLogin() {
+  try {
+    const authorization = localStorage.getItem('auth_data') || getCookie('auth_data');
+    if (!/^Bearer\s+\S+$/i.test(authorization)) return;
+    void request({
+      url: '/user/removeActiveSession',
+      method: 'post',
+      headers: { Authorization: authorization },
+      data: { session_id: 'current' },
+      sessionRevocation: true,
+      timeout: 2500
+    }).catch(() => {});
+  } catch {
+    // Blocked browser storage must not stop local sign-out.
+  }
+}
+
 export const logout = async () => {
   try {
+    revokeCurrentLogin();
     _clearAllAuthData();
     
     return new Promise(resolve => {

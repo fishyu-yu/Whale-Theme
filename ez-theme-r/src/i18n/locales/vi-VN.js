@@ -920,6 +920,11 @@ export default {
         giftCardSuccess: 'Sử dụng thẻ quà tặng thành công',
         giftCardError: 'Sử dụng thẻ quà tặng thất bại',
         recentDevices: 'Thiết bị đã đăng nhập gần đây',
+        activeSessionCount: 'Phiên đăng nhập còn hiệu lực: {count}',
+        unknownClientType: 'Không rõ loại',
+        currentSession: 'Phiên hiện tại',
+        unrecordedLoginIP: 'Chưa ghi nhận IP đăng nhập',
+        noActiveSessions: 'Không có phiên đăng nhập còn hiệu lực',
         unknownIP: 'IP không xác định',
         sessionError: 'Lấy thông tin phiên đăng nhập thất bại'
     }

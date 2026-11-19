@@ -1,10 +1,10 @@
 # Whale Network · Xboard 主题
 
-当前版本 **2.1.6**。主题提供深空蓝落地页、公开套餐展示、用户门户、深浅色切换和 Xboard 认证流程。可安装版本基于 [EZ-THEME-R](https://github.com/codeman857/EZ-THEME-R) 二次开发，源码在 [`ez-theme-r/`](ez-theme-r/)。上游基线和具体改动分别见 [`UPSTREAM.md`](ez-theme-r/UPSTREAM.md) 与 [`CHANGELOG.WHALE.md`](ez-theme-r/CHANGELOG.WHALE.md)。
+当前版本 **2.1.7**。主题提供深空蓝落地页、公开套餐展示、用户门户、深浅色切换和 Xboard 认证流程。可安装版本基于 [EZ-THEME-R](https://github.com/codeman857/EZ-THEME-R) 二次开发，源码在 [`ez-theme-r/`](ez-theme-r/)。上游基线和具体改动分别见 [`UPSTREAM.md`](ez-theme-r/UPSTREAM.md) 与 [`CHANGELOG.WHALE.md`](ez-theme-r/CHANGELOG.WHALE.md)。
 
 ## 下载与安装
 
-在仓库的 [Releases](https://github.com/fishyu-yu/Whale-Theme/releases) 页面下载 `Whale-Network-Xboard-v2.1.6.zip`；`SHA256SUMS.txt` 可用于核对文件。`main` 分支和手动运行的 GitHub Actions 也会提供构建产物，正式版本以带 `v` 前缀的 Release 为准。ZIP 已包含构建后的资源，Xboard 服务器无需安装 Node.js。
+在仓库的 [Releases](https://github.com/fishyu-yu/Whale-Theme/releases) 页面下载 `Whale-Network-Xboard-v2.1.7.zip`；`SHA256SUMS.txt` 可用于核对文件。`main` 分支和手动运行的 GitHub Actions 也会提供构建产物，正式版本以带 `v` 前缀的 Release 为准。ZIP 已包含构建后的资源，Xboard 服务器无需安装 Node.js。
 
 在 Xboard 后台上传 ZIP，切换并启用 **Whale-Network** 主题，然后保存主题配置。首次从旧版 **Whale Network** 切换时，先备份原配置，再在新主题中重新填写。具体配置及页面说明见 [`ez-theme-r/README.WHALE.md`](ez-theme-r/README.WHALE.md)。生产站点的邮件、人机验证、支付回调与订阅等流程需使用测试账户核对。
 
@@ -33,6 +33,7 @@ npm run release
 | --- | --- |
 | `ez-theme-r/` | 当前 Vue 主题源码、测试、Xboard 打包脚本及上游说明 |
 | `brand/` | 原创鲸鱼 Logo 源文件与使用说明 |
+| `backend-fixes/login-devices/` | [登录 IP 与 App/Web 类型记录补丁](backend-fixes/login-devices/README.md)，需单独部署，不包含在主题 ZIP 内 |
 | `backend-fixes/mail-from/` | 独立的 Xboard 邮件 From 问题补丁和检查脚本；不包含在主题 ZIP 内 |
 | 根目录 `src/`、`theme/`、`tests/`、`scripts/build.mjs` | 1.x 主题的历史源码，说明见 [`README.LEGACY.md`](README.LEGACY.md)；不参与当前发布 |
 

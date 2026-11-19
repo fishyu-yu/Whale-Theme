@@ -21,7 +21,7 @@ import { ref, watch, onMounted, onBeforeUnmount } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { IconMenu2, IconChevronDown, IconArrowUpRight, IconLogout, IconUser, IconLayoutDashboard, IconShoppingBag, IconFileText, IconReceipt, IconWorld, IconHelp, IconUsers } from '@tabler/icons-vue';
 import { SITE_CONFIG } from '@/utils/baseConfig';
-import { forceLogout } from '@/api/auth';
+import { forceLogout, revokeCurrentLogin } from '@/api/auth';
 import ThemeToggle from './ThemeToggle.vue';
 import LanguageSelector from './LanguageSelector.vue';
 import BrandLogo from './BrandLogo.vue';
@@ -35,7 +35,7 @@ const links = [
 ];
 function closeMenu() { open.value = false; menuButton.value?.focus(); }
 function outside(event) { if (open.value && !menuRoot.value?.contains(event.target)) open.value=false; }
-function leave() { forceLogout(); open.value=false; router.push('/login'); }
+function leave() { revokeCurrentLogin(); forceLogout(); open.value=false; router.push('/login'); }
 watch(() => route.fullPath, () => { open.value=false; });
 onMounted(() => document.addEventListener('pointerdown', outside));
 onBeforeUnmount(() => document.removeEventListener('pointerdown', outside));

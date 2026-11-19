@@ -36,8 +36,18 @@ axios.defaults.adapter=async config=>{
   if(path==='/guest/comm/config')data={is_email_verify:1,is_invite_force:0,email_whitelist_suffix:controlsPreview?['gmail.com','qq.com','163.com','yahoo.com','sina.com','126.com']:[],is_recaptcha:0,is_turnstile:0,tos_url:'',app_name:'Whale Network'};
   else if(path==='/user/info')data=user;
   else if(path==='/user/getSubscribe')data={...user,plan:plans[1],subscribe_url:'https://example.invalid/subscribe?token=local-demo',device_limit:5,reset_day:12};
+  else if(path==='/user/getActiveSession'){
+    const mode = new URLSearchParams(location.search).get('devices');
+    if (mode === 'error') throw new axios.AxiosError('Example login-session request failure', undefined, config);
+    data = mode === 'empty' ? [] : [
+      {id:10,client_type:'web',ip:'203.0.113.42',ua:'Mozilla/5.0 (Windows NT 10.0) Chrome/140.0.0.0',login_at:now-1200,is_current:true},
+      {id:9,client_type:'app',ip:'2001:db8:85a3:0000:0000:8a2e:0370:7334',ua:'Mozilla/5.0 (Linux; Android 14) Chrome/120.0.0.0 WhaleNetworkApp/1.0 (android)',login_at:now-28800},
+      {id:8,created_at:new Date((now-86400*3)*1000).toISOString()},
+    ];
+  }
   else if(path==='/user/notice/fetch')data=notices;
   else if(path==='/user/comm/config')data={currency:'CNY',currency_symbol:'¥',commission_withdraw_method:['支付宝'],commission_withdraw_limit:100};
+  else if(path==='/user/telegram/getBotInfo')data=null;
   else if(path==='/user/plan/fetch'||path==='/guest/plan/fetch')data=controlsPreview?[]:plans;
   else if(path==='/user/getStat')data=[0,0,0];
   else if(path==='/user/knowledge/fetch')data=url.searchParams.has('id')?docs.find(d=>String(d.id)===url.searchParams.get('id')):docs;

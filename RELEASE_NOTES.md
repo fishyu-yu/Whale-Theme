@@ -1,14 +1,13 @@
-# Whale Network Xboard 主题 2.1.6
+# Whale Network Xboard 主题 2.1.7
 
-本版本提供深空蓝落地页、公开套餐展示、卡片式用户门户及跟随系统的深浅色外观。登录、注册、找回密码沿用 Xboard 接口；启用人机验证时，受保护操作在弹窗中完成 Turnstile 或 reCAPTCHA 验证。2.1.6 修复 `/#/order/<订单号>` 订单详情链接落到 404 的问题，并保留启动加载页的鲸鱼绘制、呼吸光晕与流动进度条动画。
-
-## 下载文件
-
-- `Whale-Network-Xboard-v2.1.6.zip`：直接上传到 Xboard 后台的主题安装包。
-- `SHA256SUMS.txt`：安装包的 SHA-256 校验值。
+- 「近期登录设备」显示有效登录会话总数、登录时间、完整 IPv4/IPv6 地址和 App/Web 类型，不再只显示最近十条。会话总数不等同于物理设备或 VPN 在线数。
+- 兼容旧接口；服务器没记录的历史 IP 或类型不会补推。完整功能需单独部署 [Xboard 登录设备补丁](https://github.com/fishyu-yu/Whale-Theme/tree/v2.1.7/backend-fixes/login-devices)，并使用新版 App 登录以识别原生 App。
+- 支持手动刷新；退出登录时尝试撤销当前会话。未安装补丁或网络不可用时，仍可在本机退出。
 
 ## 安装
 
-在 Xboard 后台上传 ZIP，切换并启用 **Whale-Network**，然后保存主题配置。首次从旧版 **Whale Network** 切换时，先备份旧配置，再在新主题中重新填写需要保留的字段。详细说明见仓库的 `ez-theme-r/README.WHALE.md`。
+- `Whale-Network-Xboard-v2.1.7.zip`：上传到 Xboard 后台，切换并启用 **Whale-Network**，然后保存主题配置。详细流程见 `ez-theme-r/README.WHALE.md`。
+- `Xboard-Login-Devices-v1.0.0.zip`：独立的后端源码补丁，含安装、回滚说明与集成测试。不要上传到主题管理页。
+- `SHA256SUMS.txt`：两个 ZIP 的 SHA-256 校验值。
 
-安装包已包含构建后的静态资源，服务器无需安装 Node.js。本地通过 26 项自动测试并完成 ZIP 结构校验；实际站点的邮件、人机验证、支付回调、订阅和工单流程仍需使用测试账户核对。`backend-fixes/mail-from/` 中的后端补丁是独立材料，不在主题安装包内。
+主题 ZIP 只包含静态资源及模板，不包含后端补丁。安装后请用测试账户各进行一次 Web 与新版 App 登录，核对列表和退出行为。

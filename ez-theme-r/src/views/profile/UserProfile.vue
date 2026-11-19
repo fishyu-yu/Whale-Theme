@@ -453,101 +453,7 @@
 
 
 
-        <!-- 近期登录设备 -->
-
-        <div v-if="PROFILE_CONFIG.showRecentDevices" class="profile-card">
-
-          <div class="card-header">
-
-            <h3>{{ $t('profile.recentDevices') }}</h3>
-
-          </div>
-
-          <div class="settings-content">
-
-            <!-- 加载状态 -->
-
-            <div v-if="loadingSessions" class="device-loading">
-
-              <div class="session-skeleton" v-for="i in 3" :key="i">
-
-                <div class="session-skeleton-icon"></div>
-
-                <div class="session-skeleton-content">
-
-                  <div class="session-skeleton-title"></div>
-
-                  <div class="session-skeleton-info"></div>
-
-                </div>
-
-              </div>
-
-            </div>
-
-
-
-            <!-- 错误状态 -->
-
-            <div v-else-if="sessionError" class="device-error">
-
-              <p>{{ sessionError }}</p>
-
-              <button class="refresh-btn" @click="fetchActiveSessions">
-
-                {{ $t('common.retry') }}
-
-              </button>
-
-            </div>
-
-
-
-            <!-- 无数据状态 -->
-
-            <div v-else-if="activeSessions.length === 0" class="device-empty">
-
-              <IconDevices :size="48" class="empty-icon" />
-
-              <p>{{ $t('profile.noDevices') }}</p>
-
-            </div>
-
-
-
-            <!-- 数据列表 -->
-
-            <div v-else class="device-list">
-
-              <div v-for="(session, index) in activeSessions" :key="index" class="device-item">
-
-                <div class="device-icon">
-
-                  <component :is="getDeviceIcon(session.ua)" :size="24" />
-
-                </div>
-
-                <div class="device-info">
-
-                  <div class="device-name">{{ formatDeviceInfo(session.ua) }}</div>
-
-                  <div class="device-meta">
-
-                    <span class="device-ip">{{ session.ip || $t('profile.unknownIP') }}</span>
-
-                    <span class="device-time">{{ formatTimestamp(session.login_at) }}</span>
-
-                  </div>
-
-                </div>
-
-              </div>
-
-            </div>
-
-          </div>
-
-        </div>
+        <LoginDevices v-if="PROFILE_CONFIG.showRecentDevices" />
 
         <DeleteAccount :userInfo="userInfo" />
 
@@ -983,8 +889,6 @@ import {
 
   redeemGiftCard as apiRedeemGiftCard,
 
-  getActiveSession,
-
   getCommConfig,
 
   getTelegramBotInfo,
@@ -1009,14 +913,6 @@ import {
 
   IconGift,
 
-  IconDevices,
-
-  IconDeviceMobile,
-
-  IconDeviceDesktop,
-
-  IconBrowser,
-
   IconBrandTelegram,
 
   IconLockOpen2,
@@ -1033,6 +929,7 @@ import { isValidEmail } from '@/utils/validators';
 import { changeEmailReq, sendEmailVerify } from "@/api/auth";
 import DeleteAccount from "./components/DeleteAccount.vue";
 import BalanceCard from "./components/BalanceCard.vue";
+import LoginDevices from "./components/LoginDevices.vue";
 
 
 
@@ -1136,14 +1033,6 @@ const telegramError = ref('');
 const showTelegramBotModal = ref(false);
 
 const codeSent = ref(false);
-
-const activeSessions = ref([]);
-
-const loadingSessions = ref(false);
-
-const sessionError = ref('');
-
-
 
 const giftCardCode = ref('');
 
@@ -1257,7 +1146,7 @@ const fetchUserInfo = async (showLoading = true) => {
 
   } finally {
 
-    if (showLoading && !loadingTelegram.value && !loadingSessions.value) {
+    if (showLoading && !loadingTelegram.value) {
 
       loading.value = false;
 
@@ -1401,11 +1290,6 @@ const fetchTelegramInfo = async () => {
 
     loadingTelegram.value = false;
 
-    if (!loading.value && !loadingSessions.value) {
-
-      loading.value = false;
-
-    }
 
   }
 
@@ -1723,251 +1607,6 @@ const redeemGiftCard = async () => {
 
 
 
-const fetchActiveSessions = async () => {
-
-  loadingSessions.value = true;
-
-  sessionError.value = '';
-
-
-
-  try {
-
-    const response = await getActiveSession();
-
-
-
-    if (response && response.data) {
-
-      const sessions = Array.isArray(response.data) ? response.data :
-
-                      (typeof response.data === 'object' && response.data !== null ? Object.values(response.data) : []);
-
-
-
-      const sortedSessions = sessions.sort((a, b) => {
-
-        if (!a.login_at || !b.login_at) return 0;
-
-        return b.login_at - a.login_at;
-
-      });
-
-
-
-      activeSessions.value = sortedSessions.slice(0, 10);
-
-    } else {
-
-      sessionError.value = t('profile.sessionError');
-
-    }
-
-  } catch (err) {
-
-    console.error('Failed to fetch active sessions:', err);
-
-    sessionError.value = err?.message || t('common.networkError');
-
-  } finally {
-
-    loadingSessions.value = false;
-
-    if (!loading.value && !loadingTelegram.value) {
-
-      loading.value = false;
-
-    }
-
-  }
-
-};
-
-
-
-const getDeviceIcon = (ua) => {
-
-  if (!ua) return IconBrowser;
-
-
-
-  const uaLower = ua.toLowerCase();
-
-
-
-  if (uaLower.includes('iphone') || uaLower.includes('ipad') || uaLower.includes('ipod')) {
-
-    return IconDeviceMobile;
-
-  } else if (uaLower.includes('android')) {
-
-    return IconDeviceMobile;
-
-  } else if (uaLower.includes('windows')) {
-
-    return IconDeviceDesktop;
-
-  } else if (uaLower.includes('macintosh') || uaLower.includes('mac os')) {
-
-    return IconDeviceDesktop;
-
-  } else if (uaLower.includes('linux')) {
-
-    return IconDeviceDesktop;
-
-  } else {
-
-    return IconBrowser;
-
-  }
-
-};
-
-
-
-const formatDeviceInfo = (ua) => {
-
-  if (!ua) return t('profile.unknownDevice');
-
-
-
-  const uaLower = ua.toLowerCase();
-
-  let deviceType = '';
-
-  let browserType = '';
-
-
-
-  if (uaLower.includes('iphone')) {
-
-    deviceType = 'iPhone';
-
-  } else if (uaLower.includes('ipad')) {
-
-    deviceType = 'iPad';
-
-  } else if (uaLower.includes('ipod')) {
-
-    deviceType = 'iPod';
-
-  } else if (uaLower.includes('android')) {
-
-    deviceType = 'Android';
-
-  } else if (uaLower.includes('windows')) {
-
-    deviceType = 'Windows';
-
-  } else if (uaLower.includes('macintosh') || uaLower.includes('mac os')) {
-
-    deviceType = 'MacOS';
-
-  } else if (uaLower.includes('linux')) {
-
-    deviceType = 'Linux';
-
-  } else if (uaLower.includes('telegram')) {
-
-    deviceType = ua;
-
-  } else {
-
-    deviceType = t('profile.unknownDevice');
-
-  }
-
-
-
-  if (uaLower.includes('edg/') || uaLower.includes('edge/')) {
-
-    browserType = 'Edge';
-
-  } else if (uaLower.includes('chrome/') && !uaLower.includes('chromium/')) {
-
-    browserType = 'Chrome';
-
-  } else if (uaLower.includes('firefox/')) {
-
-    browserType = 'Firefox';
-
-  } else if (uaLower.includes('safari/') && !uaLower.includes('chrome/') && !uaLower.includes('android')) {
-
-    browserType = 'Safari';
-
-  } else if (uaLower.includes('opera/') || uaLower.includes('opr/')) {
-
-    browserType = 'Opera';
-
-  } else {
-
-    browserType = t('profile.unknownBrowser');
-
-  }
-
-
-
-  return uaLower.includes('telegram') ? ua : `${deviceType} - ${browserType}`;
-
-};
-
-
-
-const formatTimestamp = (timestamp) => {
-
-  if (!timestamp) return '';
-
-
-
-  const numTimestamp = Number(timestamp);
-
-  if (isNaN(numTimestamp)) return '';
-
-
-
-  if (numTimestamp < 0 || numTimestamp > 4102444800) {
-    console.error('Invalid timestamp:', timestamp);
-
-    return '';
-
-  }
-
-
-
-  try {
-
-    const date = new Date(numTimestamp * 1000);
-
-
-
-    const options = {
-
-      year: 'numeric',
-
-      month: '2-digit',
-
-      day: '2-digit',
-
-      hour: '2-digit',
-
-      minute: '2-digit'
-
-    };
-
-
-
-    return new Intl.DateTimeFormat('zh-CN', options).format(date);
-
-  } catch (err) {
-
-    console.error('Error formatting timestamp:', err);
-
-    return '';
-
-  }
-
-};
-
 const startCooldown = () => {
 
   cooldown.value = 60;
@@ -2128,8 +1767,6 @@ onMounted(() => {
   Promise.all([
 
     fetchUserInfo(false),
-
-    PROFILE_CONFIG.showRecentDevices ? fetchActiveSessions() : Promise.resolve(),
 
     fetchTelegramInfo()
 
@@ -3675,290 +3312,6 @@ body.dark-theme {
   .info-content {
 
     padding: 16px !important;
-
-  }
-
-}
-
-
-
-
-
-.device-list {
-
-  display: flex;
-
-  flex-direction: column;
-
-  gap: 12px;
-
-
-
-  .device-item {
-
-    display: flex;
-
-    align-items: center;
-
-    padding: 12px;
-
-    background-color: rgba(var(--theme-color-rgb), 0.05);
-
-    border-radius: 8px;
-
-    transition: all 0.3s ease;
-
-
-
-    &:hover {
-
-      background-color: rgba(var(--theme-color-rgb), 0.1);
-
-      transform: translateY(-2px);
-
-    }
-
-
-
-    .device-icon {
-
-      display: flex;
-
-      align-items: center;
-
-      justify-content: center;
-
-      width: 40px;
-
-      height: 40px;
-
-      border-radius: 50%;
-
-      background-color: rgba(var(--theme-color-rgb), 0.15);
-
-      color: var(--theme-color);
-
-      margin-right: 12px;
-
-    }
-
-
-
-    .device-info {
-
-      flex: 1;
-
-
-
-      .device-name {
-
-        font-size: 15px;
-
-        font-weight: 500;
-
-        color: var(--text-color);
-
-        margin-bottom: 4px;
-
-      }
-
-
-
-      .device-meta {
-
-        display: flex;
-
-        flex-wrap: wrap;
-
-        gap: 8px;
-
-        font-size: 13px;
-
-        color: var(--text-muted);
-
-
-
-        .device-ip {
-
-          display: flex;
-
-          align-items: center;
-
-        }
-
-
-
-        .device-time {
-
-          display: flex;
-
-          align-items: center;
-
-
-
-          &:before {
-
-            content: '•';
-
-            margin-right: 8px;
-
-          }
-
-        }
-
-      }
-
-    }
-
-  }
-
-}
-
-
-
-
-
-.device-loading {
-
-  .session-skeleton {
-
-    display: flex;
-
-    align-items: center;
-
-    padding: 12px;
-
-    margin-bottom: 12px;
-
-    background-color: rgba(var(--border-color-rgb), 0.1);
-
-    border-radius: 8px;
-
-
-
-    .session-skeleton-icon {
-
-      width: 40px;
-
-      height: 40px;
-
-      border-radius: 50%;
-
-      background-color: var(--skeleton-color);
-
-      margin-right: 12px;
-
-    }
-
-
-
-    .session-skeleton-content {
-
-      flex: 1;
-
-
-
-      .session-skeleton-title {
-
-        height: 16px;
-
-        width: 120px;
-
-        border-radius: 4px;
-
-        background-color: var(--skeleton-color);
-
-        margin-bottom: 8px;
-
-      }
-
-
-
-      .session-skeleton-info {
-
-        height: 12px;
-
-        width: 160px;
-
-        border-radius: 4px;
-
-        background-color: var(--skeleton-color);
-
-      }
-
-    }
-
-  }
-
-}
-
-
-
-
-
-.device-error,
-
-.device-empty {
-
-  display: flex;
-
-  flex-direction: column;
-
-  align-items: center;
-
-  justify-content: center;
-
-  padding: 20px;
-
-  text-align: center;
-
-
-
-  p {
-
-    margin: 12px 0;
-
-    color: var(--text-muted);
-
-  }
-
-
-
-  .empty-icon {
-
-    color: var(--text-muted);
-
-    opacity: 0.7;
-
-  }
-
-
-
-  .refresh-btn {
-
-    padding: 8px 16px;
-
-    background-color: rgba(var(--theme-color-rgb), 0.1);
-
-    color: var(--theme-color);
-
-    border: 1px solid rgba(var(--theme-color-rgb), 0.2);
-
-    border-radius: 8px;
-
-    font-size: 14px;
-
-    cursor: pointer;
-
-    transition: all 0.3s ease;
-
-
-
-    &:hover {
-
-      background-color: rgba(var(--theme-color-rgb), 0.2);
-
-    }
 
   }
 

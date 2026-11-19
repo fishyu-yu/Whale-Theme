@@ -67,6 +67,10 @@ request.interceptors.request.use(
       config.headers['Content-Type'] = 'application/x-www-form-urlencoded';
     }
 
+    // Background sign-out supplies the authorization captured before local
+    // logout. Never replace it with a different account's new credentials.
+    if (config.sessionRevocation) return config;
+
     let authData = localStorage.getItem('auth_data');
 
     if (!authData) {
@@ -148,7 +152,7 @@ request.interceptors.response.use(
     try {
       const res = response.data;
 
-      if (res && res.message === '未登录或登陆已过期') {
+      if (res && res.message === '未登录或登陆已过期' && !response.config?.sessionRevocation) {
         console.log('检测到登录已过期，执行登出操作');
         const { forceLogout } = require('./auth');
         forceLogout();
@@ -163,7 +167,9 @@ request.interceptors.response.use(
     }
   },
   error => {
-    console.error('请求错误:', error);
+    if (!axios.isCancel(error) && !error.config?.sessionRevocation && !error.config?.quiet) {
+      console.error('请求错误:', error);
+    }
 
     if (error.response && error.response.data && error.response.data.message) {
       error.response.message = error.response.data.message;

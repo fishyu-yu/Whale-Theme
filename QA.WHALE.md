@@ -59,3 +59,9 @@
 - 安装包：`release/Whale-Network-Xboard-v2.1.0.zip`。SHA256：`172A5F071D7B0BB102CE4F7C815F2DF5E243718621465B6CC11FC27C195289B3`。
 - 无模拟参数的首页验证：页面颜色与设备 prefers-color-scheme 一致，无横向溢出；最终浏览器无 warn/error 日志。
 - 新增截图：`brand/Whale-Network-logo-preview.png`、`.qa/elegant/whale-logo-login-mobile-dark.png`、`.qa/elegant/whale-landing-logo-system.png`。
+
+## 2.1.7 · 近期登录设备
+
+- `npm test`：33 项通过。新增测试覆盖新版 Xboard、旧版映射、IPv4/IPv6、登录时间回退、不截断计数、过滤过期会话、异常数据，以及退出请求不会撤销或清除随后登录的其他账户。
+- 本地浏览器从 `?demo=1#/profile` 验证桌面浅色和 375px 窄屏暗色；完整 IPv6 保持可见且不使页面横向溢出。验证手动刷新、零条记录、接口错误及重试。截图：`.qa/login-devices-preview.png`。
+- 以上使用示例 API 数据，不替代生产确认。完整 IP 和客户端类型须在部署 Xboard 登录设备补丁后，用真实代理链路上的测试账户重新登录核对。

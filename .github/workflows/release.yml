@@ -30,12 +30,18 @@ jobs:
         env:
           RELEASE_TAG: ${{ github.ref_name }}
         run: test "$RELEASE_TAG" = "v$(node -p "require('./package.json').version")"
+      - name: Bundle the optional Xboard backend fix
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          zip -j release/Xboard-Login-Devices-v1.0.0.zip backend-fixes/login-devices/*.patch backend-fixes/login-devices/README.md backend-fixes/login-devices/test-login-devices.php
+          (cd release && sha256sum Xboard-Login-Devices-v1.0.0.zip >> SHA256SUMS.txt)
       - name: Upload downloadable build
         uses: actions/upload-artifact@v7
         with:
           name: Whale-Network-Xboard-${{ github.sha }}
           path: |
             release/Whale-Network-Xboard-v*.zip
+            release/Xboard-Login-Devices-v*.zip
             release/SHA256SUMS.txt
           if-no-files-found: error
 

@@ -109,16 +109,13 @@ export function updateRemindSettings(data) {
 
 
 
-export function getActiveSession() {
-
+export function getActiveSession({ signal } = {}) {
   return request({
-
     url: '/user/getActiveSession',
-
-    method: 'get'
-
+    method: 'get',
+    signal,
+    quiet: true
   });
-
 }
 
 
