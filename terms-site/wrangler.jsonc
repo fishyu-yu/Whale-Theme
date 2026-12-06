@@ -1,0 +1,17 @@
+{
+  // The existing whale-terms Worker serves the static legal site.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "whale-terms",
+  "account_id": "6a2fcb31ebfbafa804d0dceb73c0f26f",
+  "compatibility_date": "2026-11-01",
+  "observability": {
+    "enabled": true
+  },
+  "assets": {
+    "directory": "public",
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    { "pattern": "terms.shenzhenluluuniversity.tech", "custom_domain": true }
+  ]
+}
