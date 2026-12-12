@@ -2,7 +2,7 @@
   <div class="dashboard-card welcome-card">
     <div class="card-header">
       <h2 class="card-title">节点列表</h2>
-      <LiquidChoice
+      <OptionGroup
         :model-value="currentView"
         :options="viewOptions"
         aria-label="节点视图"
@@ -16,9 +16,8 @@
 </template>
 
 <script setup>
-import IconList from '@tabler/icons-react/icons/IconList';
-import IconMap from '@tabler/icons-react/icons/IconMap';
-import LiquidChoice from '@/components/liquid/LiquidChoice.vue';
+import { IconList, IconMap } from '@tabler/icons-vue';
+import OptionGroup from '@/components/common/OptionGroup.vue';
 
 defineProps({
   currentView: {

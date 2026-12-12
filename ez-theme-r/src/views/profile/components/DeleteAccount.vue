@@ -1,40 +1,29 @@
 <template>
-  <LiquidSurface class="profile-card delete-account-panel">
+  <div class="profile-card delete-account-panel">
     <div class="card-header"><h3>删除账户</h3></div>
     <div class="settings-content">
-      <LiquidButton label="删除" :icon="TrashIcon" destructive @activate="showModal = true">
-        <template #fallback-icon><IconTrash :size="19" aria-hidden="true" /></template>
-      </LiquidButton>
+      <button class="whale-button whale-button-danger" type="button" @click="showModal = true"><IconTrash :size="19" aria-hidden="true" />删除</button>
     </div>
-  </LiquidSurface>
+  </div>
 
-  <LiquidSheet :open="showModal" :dismissible="!loading" aria-label="删除账户" @close="showModal = false">
+  <WhaleDialog :open="showModal" :dismissible="!loading" aria-label="删除账户" @close="showModal = false">
     <div class="whale-dialog-heading"><h2>删除账户</h2></div>
     <p class="whale-prose">删除账户是不可逆操作，所有数据将被彻底移除。请再次确认是否删除？</p>
     <div class="dialog-actions">
-      <LiquidButton :label="$t('common.cancel')" :disabled="loading" @activate="showModal = false" />
-      <LiquidButton
-        variant="filled"
-        destructive
-        :label="loading ? $t('common.loading') : $t('common.confirm')"
-        :disabled="loading"
-        @activate="confirmDelete"
-      />
+      <button class="whale-button" type="button" :disabled="loading" @click="showModal = false">{{ $t('common.cancel') }}</button>
+      <button class="whale-button whale-button-primary whale-button-danger" type="button" :disabled="loading" @click="confirmDelete">{{ loading ? $t('common.loading') : $t('common.confirm') }}</button>
     </div>
-  </LiquidSheet>
+  </WhaleDialog>
 </template>
 
 <script setup>
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { IconTrash } from '@tabler/icons-vue';
-import TrashIcon from '@tabler/icons-react/icons/IconTrash';
 import { deleteUser } from '@/api/user';
 import { forceLogout } from '@/api/auth';
 import { useToast } from '@/composables/useToast';
-import LiquidButton from '@/components/liquid/LiquidButton.vue';
-import LiquidSheet from '@/components/liquid/LiquidSheet.vue';
-import LiquidSurface from '@/components/liquid/LiquidSurface.vue';
+import WhaleDialog from '@/components/common/WhaleDialog.vue';
 
 const props = defineProps({ userInfo: Object });
 const router = useRouter();

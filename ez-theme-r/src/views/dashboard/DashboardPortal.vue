@@ -12,7 +12,7 @@
       <div v-for="n in 2" :key="n" class="whale-card whale-skeleton" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     </div>
     <div v-else-if="!error" class="whale-dashboard-grid">
-      <LiquidSurface as="section" class="whale-card whale-card--glass whale-plan-detail" aria-labelledby="plan-heading">
+      <section class="whale-card whale-plan-detail" aria-labelledby="plan-heading">
         <div class="whale-card-top">
           <div><h2 id="plan-heading">当前订阅</h2><p>{{ sub.plan?.name || '尚未开通套餐' }}</p></div>
           <span class="whale-status" :class="{ expired, pending: !sub.plan }"><i aria-hidden="true"></i>{{ sub.plan ? expired ? '已到期' : '使用中' : '待开通' }}</span>
@@ -39,9 +39,9 @@
           <p>选择套餐后，就能导入订阅并在这里查看剩余流量。</p>
           <router-link class="whale-button whale-button-primary" to="/shop">浏览套餐 <IconArrowUpRight :size="16" aria-hidden="true" /></router-link>
         </div>
-      </LiquidSurface>
+      </section>
 
-      <LiquidSurface as="section" class="whale-card whale-card--glass whale-action-card" aria-labelledby="quick-heading">
+      <section class="whale-card whale-action-card" aria-labelledby="quick-heading">
         <h2 id="quick-heading">订阅和账户</h2>
         <button type="button" class="whale-import-action" :disabled="!sub.subscribe_url" @click="openImport">
           <span class="whale-action-icon"><IconDownload :size="21" aria-hidden="true" /></span>
@@ -56,16 +56,16 @@
           <a v-if="settings.supportUrl" :href="settings.supportUrl" target="_blank" rel="noopener noreferrer" class="whale-action"><IconLifebuoy :size="19" aria-hidden="true" /><span>客户支持</span><IconArrowUpRight class="action-arrow" :size="16" aria-hidden="true" /></a>
           <router-link v-else to="/tickets" class="whale-action"><IconLifebuoy :size="19" aria-hidden="true" /><span>客户支持</span><IconChevronRight class="action-arrow" :size="16" aria-hidden="true" /></router-link>
         </div>
-      </LiquidSurface>
+      </section>
     </div>
 
     <section v-if="bannerVisible || notices.length || noticeError" class="whale-notices" aria-labelledby="notices-heading">
       <h2 id="notices-heading">站点动态</h2>
       <div v-if="bannerVisible" class="whale-banner">
-        <LiquidSurface class="whale-banner-caption" :intensity="6">
+        <div class="whale-banner-caption">
           <div class="whale-banner-message"><strong>{{ settings.noticeTitle }}</strong><p>{{ settings.noticeText }}</p></div>
           <button type="button" class="whale-icon-button" aria-label="收起公告横幅" @click="dismissBanner"><IconX :size="18" aria-hidden="true" /></button>
-        </LiquidSurface>
+        </div>
       </div>
       <p v-if="noticeError" class="whale-muted">公告暂时无法加载，请稍后刷新。</p>
       <button v-for="notice in notices.slice(0, 3)" :key="notice.id" type="button" class="whale-notice-row" @click="openNotice(notice)">
@@ -74,38 +74,34 @@
     </section>
     <footer class="whale-footer">{{ SITE_CONFIG.copyright }}</footer>
 
-    <LiquidSheet :open="importOpen" aria-label="导入订阅" @close="importOpen = false">
-      <div class="whale-dialog-heading"><h2>导入订阅</h2><LiquidButton variant="clear" :icon="SheetCloseIcon" aria-label="关闭" @activate="importOpen = false"><template #fallback-icon><IconX :size="19" aria-hidden="true" /></template></LiquidButton></div>
+    <WhaleDialog :open="importOpen" aria-label="导入订阅" @close="importOpen = false">
+      <div class="whale-dialog-heading"><h2>导入订阅</h2><button class="whale-icon-button" type="button" aria-label="关闭" @click="importOpen = false"><IconX :size="19" aria-hidden="true" /></button></div>
       <p class="whale-muted">复制订阅链接到客户端，或用客户端扫描二维码。</p>
       <div class="whale-qr"><img v-if="qr" :src="qr" alt="私人订阅二维码" /><p v-else role="status">{{ qrError || '正在生成二维码…' }}</p></div>
       <div class="whale-copy-row">
-        <LiquidInput readonly :model-value="sub.subscribe_url" aria-label="订阅地址" @focus="$event.target.select()" />
-        <LiquidButton label="复制" primary @activate="copySubscription" />
+        <input class="whale-input" readonly :value="sub.subscribe_url" aria-label="订阅地址" @focus="$event.target.select()" />
+        <button class="whale-button whale-button-primary" type="button" @click="copySubscription">复制</button>
       </div>
       <p class="whale-private-note"><IconLock :size="15" aria-hidden="true" />订阅地址包含私人凭证，请妥善保管。</p>
       <router-link class="whale-detail-link" to="/docs" @click="importOpen = false">还没有客户端？查看使用文档 <IconArrowUpRight :size="15" aria-hidden="true" /></router-link>
-    </LiquidSheet>
-    <LiquidSheet :open="noticeOpen" :aria-label="activeNotice?.title || '站点公告'" @close="noticeOpen = false">
-      <div class="whale-dialog-heading"><h2>{{ activeNotice?.title }}</h2><LiquidButton variant="clear" :icon="SheetCloseIcon" aria-label="关闭" @activate="noticeOpen = false"><template #fallback-icon><IconX :size="19" aria-hidden="true" /></template></LiquidButton></div>
+    </WhaleDialog>
+    <WhaleDialog :open="noticeOpen" :aria-label="activeNotice?.title || '站点公告'" @close="noticeOpen = false">
+      <div class="whale-dialog-heading"><h2>{{ activeNotice?.title }}</h2><button class="whale-icon-button" type="button" aria-label="关闭" @click="noticeOpen = false"><IconX :size="19" aria-hidden="true" /></button></div>
       <article class="whale-prose" v-html="noticeHTML"></article>
-    </LiquidSheet>
+    </WhaleDialog>
   </div>
 </template>
 
 <script setup>
 import { nextTick, ref, computed, onMounted, onBeforeUnmount } from 'vue';
 import { IconX, IconArrowUpRight, IconChevronRight, IconPackage, IconCalendar, IconClock, IconDevices, IconDownload, IconWallet, IconUsers, IconRefresh, IconBook, IconLifebuoy, IconLock, IconUser, IconBell } from '@tabler/icons-vue';
-import SheetCloseIcon from '@tabler/icons-react/icons/IconX';
 import QRCode from 'qrcode';
 import DOMPurify from 'dompurify';
 import { getUserInfo, getSubscribe, getNotices, getUserConfig } from '@/api/dashboard';
 import { formatTraffic, formatDate } from '@/utils/formatters';
 import { SITE_CONFIG } from '@/utils/baseConfig';
 import { useToast } from '@/composables/useToast';
-import LiquidSurface from '@/components/liquid/LiquidSurface.vue';
-import LiquidButton from '@/components/liquid/LiquidButton.vue';
-import LiquidInput from '@/components/liquid/LiquidInput.vue';
-import LiquidSheet from '@/components/liquid/LiquidSheet.vue';
+import WhaleDialog from '@/components/common/WhaleDialog.vue';
 import { trafficUsage, cents } from './portal-data.mjs';
 
 const settings = window.EZ_CONFIG.WHALE_CONFIG;

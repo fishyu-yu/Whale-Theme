@@ -1,17 +1,17 @@
 <template>
   <header class="portal-header">
     <a class="whale-skip" href="#portal-content" @click.prevent="skipToContent">跳到主要内容</a>
-    <LiquidSurface class="portal-dock" :intensity="5">
+    <div class="portal-dock">
       <router-link to="/dashboard" class="portal-brand" :aria-label="SITE_CONFIG.siteName + ' 仪表盘'">
         <BrandLogo :src="SITE_CONFIG.logoUrl" />
         <span>{{ SITE_CONFIG.siteName }}</span>
       </router-link>
       <nav class="portal-quick" aria-label="常用入口">
-        <LiquidList class="portal-quick__options" :selected="activeTab">
-          <router-link v-for="item in links.slice(0, 3)" :key="item.path" :to="item.path" :data-liquid-option="item.path" draggable="false">
+        <div class="portal-quick__options">
+          <router-link v-for="item in links.slice(0, 3)" :key="item.path" :to="item.path">
             <component :is="item.icon" :size="17" aria-hidden="true" />{{ item.label }}
           </router-link>
-        </LiquidList>
+        </div>
       </nav>
       <div class="portal-tools">
         <ThemeToggle />
@@ -20,42 +20,33 @@
           <button ref="menuButton" type="button" class="portal-menu-button" :aria-controls="open ? 'portal-navigation' : undefined" :aria-expanded="open" @click="open = !open">
             <IconMenu2 :size="18" aria-hidden="true" /><span>菜单</span>
           </button>
-          <LiquidSurface v-if="open" as="nav" id="portal-navigation" class="portal-menu" aria-label="用户中心导航">
-            <LiquidList :selected="activeTab">
-              <router-link v-for="item in links" :key="item.path" :to="item.path" :data-liquid-option="item.path" draggable="false" @click="open = false">
+          <nav v-if="open" id="portal-navigation" class="portal-menu" aria-label="用户中心导航">
+            <div>
+              <router-link v-for="item in links" :key="item.path" :to="item.path" @click="open = false">
                 <component :is="item.icon" :size="18" aria-hidden="true" /><span>{{ item.label }}</span>
               </router-link>
-            </LiquidList>
+            </div>
             <button type="button" class="portal-logout" @click="leave"><IconLogout :size="18" aria-hidden="true" />退出登录</button>
-          </LiquidSurface>
+          </nav>
         </div>
       </div>
-    </LiquidSurface>
+    </div>
   </header>
-  <LiquidChoice
-    class="portal-tab-bar"
-    navigation
-    :options="mobileLinks"
-    :model-value="activeTab"
-    aria-label="用户中心"
-    @update:model-value="router.push"
-  />
+  <nav class="portal-tab-bar" aria-label="用户中心">
+    <router-link v-for="item in mobileLinks" :key="item.value" :to="item.value">
+      <component :is="item.icon" :size="20" aria-hidden="true" />
+      <span>{{ item.label }}</span>
+    </router-link>
+  </nav>
 </template>
 
 <script setup>
 import { computed, ref, watch, onMounted, onBeforeUnmount } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import { IconMenu2, IconLogout, IconUser, IconLayoutDashboard, IconShoppingBag, IconFileText, IconReceipt, IconWorld, IconHelp, IconUsers } from '@tabler/icons-vue';
-import IconDots from '@tabler/icons-react/icons/IconDots';
-import DocsDockIcon from '@tabler/icons-react/icons/IconFileText';
-import DashboardDockIcon from '@tabler/icons-react/icons/IconLayoutDashboard';
-import ShopDockIcon from '@tabler/icons-react/icons/IconShoppingBag';
+import { IconDots, IconMenu2, IconLogout, IconUser, IconLayoutDashboard, IconShoppingBag, IconFileText, IconReceipt, IconWorld, IconHelp, IconUsers } from '@tabler/icons-vue';
 import { SITE_CONFIG } from '@/utils/baseConfig';
 import { forceLogout, revokeCurrentLogin } from '@/api/auth';
-import LiquidSurface from '@/components/liquid/LiquidSurface.vue';
-import LiquidChoice from '@/components/liquid/LiquidChoice.vue';
-import LiquidList from '@/components/liquid/LiquidList.vue';
 import ThemeToggle from './ThemeToggle.vue';
 import LanguageSelector from './LanguageSelector.vue';
 import BrandLogo from './BrandLogo.vue';
@@ -74,12 +65,11 @@ const links = [
   { path: '/profile', label: '账户设置', icon: IconUser },
 ];
 const mobileLinks = computed(() => [
-  { value: '/dashboard', label: t('menu.dashboard'), icon: DashboardDockIcon },
-  { value: '/shop', label: t('menu.shop'), icon: ShopDockIcon },
-  { value: '/docs', label: t('menu.docs'), icon: DocsDockIcon },
+  { value: '/dashboard', label: t('menu.dashboard'), icon: IconLayoutDashboard },
+  { value: '/shop', label: t('menu.shop'), icon: IconShoppingBag },
+  { value: '/docs', label: t('menu.docs'), icon: IconFileText },
   { value: '/more', label: t('menu.more'), icon: IconDots },
 ]);
-const activeTab = computed(() => route.path);
 function skipToContent() { document.getElementById('portal-content')?.focus(); }
 function closeMenu() {
   if (!open.value) return;

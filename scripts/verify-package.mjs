@@ -36,12 +36,12 @@ while (archive.readUInt32LE(offset) === 0x04034b50) {
 }
 assert.equal(archive.readUInt32LE(offset), 0x02014b50, 'ZIP central directory is missing');
 assert.ok(entries.size > 0, 'ZIP is empty');
-for (const name of ['config.json', 'dashboard.blade.php', 'README.WHALE.md', 'licenses/liquid-glass.txt', 'licenses/liquid-glass-notices.md', 'licenses/react.txt', 'licenses/react-dom.txt', 'licenses/scheduler.txt', 'licenses/tabler-icons.txt']) {
+for (const name of ['config.json', 'dashboard.blade.php', 'README.WHALE.md', 'CHANGELOG.WHALE.md', 'UPSTREAM.md', 'THIRD_PARTY_NOTICES.md', 'licenses/tabler-icons.txt', 'licenses/dompurify.txt', 'licenses/qrcode.txt', 'licenses/dijkstrajs.txt']) {
   assert.ok(entries.has(`Whale-Network/${name}`), `ZIP is missing ${name}`);
 }
 const assets = [...entries].filter(([name]) => name.startsWith('Whale-Network/static/'));
-assert.ok(assets.some(([name, data]) => name.endsWith('.js') && data.includes('data-lg-refract')), 'ZIP is missing the Liquid Glass refraction runtime');
-assert.ok(assets.some(([name, data]) => name.endsWith('.css') && data.includes('.lg-card.lg-glass')), 'ZIP is missing the Liquid Glass component stylesheet');
+assert.ok(assets.some(([name, data]) => name.endsWith('.js') && data.includes('particle-field')), 'Missing homepage particle layer');
+assert.ok(assets.some(([name, data]) => name.endsWith('.css') && data.includes('.split-headline')), 'Missing headline styles');
 const metadata = JSON.parse(entries.get('Whale-Network/config.json').toString('utf8'));
 assert.equal(metadata.name, 'Whale-Network');
 assert.equal(metadata.version, project.version);

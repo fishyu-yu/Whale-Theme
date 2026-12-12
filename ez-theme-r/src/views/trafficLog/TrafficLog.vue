@@ -48,7 +48,7 @@
 
           <h2 class="card-title">{{ $t('trafficLog.trafficChart') }}</h2>
 
-          <LiquidChoice
+          <OptionGroup
             v-if="TRAFFICLOG_CONFIG.sumDailyTraffic"
             :options="[
               { value: 'deducted', label: $t('trafficLog.deductedTraffic') },
@@ -225,7 +225,7 @@
 
 
 <script setup>
-import LiquidChoice from '@/components/liquid/LiquidChoice.vue';
+import OptionGroup from '@/components/common/OptionGroup.vue';
 
 import { ref, onMounted, onUnmounted, watch, nextTick } from 'vue';
 

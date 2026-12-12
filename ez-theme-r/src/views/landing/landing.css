@@ -1,5 +1,3 @@
-/* Hash navigation also sets page-transitioning. Keep the viewport as the scroller. */
-body#whale-portal.page-transitioning:has(.ocean-landing) { overflow-y: visible; }
 .ocean-landing {
   --ocean-header-gap: 94px;
   isolation: isolate;
@@ -14,12 +12,11 @@ body#whale-portal.page-transitioning:has(.ocean-landing) { overflow-y: visible; 
 
 .ocean-header { position: sticky; top: 0; z-index: 20; padding-top: 16px; }
 .ocean-dock {
-  --liquid-fill: var(--whale-glass-strong);
+  background: var(--whale-panel);
+  border: 1px solid var(--border-color);
   width: var(--whale-shell-width);
   margin-inline: auto;
   border-radius: var(--whale-pill);
-}
-.ocean-dock > .liquid-surface__content {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
@@ -71,20 +68,18 @@ body#whale-portal.page-transitioning:has(.ocean-landing) { overflow-y: visible; 
   border-radius: var(--whale-pill);
   border: 1px solid var(--border-color);
   color: var(--text-color);
-  background: var(--whale-glass);
+  background: var(--whale-surface);
   font-size: 12px;
   letter-spacing: .025em;
 }
 .ocean-hero-copy { margin-top: 24px; font-size: 16px; line-height: 1.75; }
 .ocean-hero-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 30px; }
-.ocean-hero-cta .liquid-control {
+.ocean-hero-cta .whale-button {
   min-height: 50px;
   padding-inline: 25px;
   gap: 12px;
-  flex-direction: row-reverse;
   font-size: 15px;
 }
-.ocean-hero-cta .liquid-control--clear { background: var(--whale-glass); border-color: var(--border-color); backdrop-filter: var(--whale-blur); }
 .ocean-hero .ocean-platforms { margin-top: 18px; font-size: 12px; }
 
 .ocean-feature-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
@@ -92,7 +87,7 @@ body#whale-portal.page-transitioning:has(.ocean-landing) { overflow-y: visible; 
   padding: 26px 24px;
   border: 1px solid var(--whale-rim);
   border-radius: var(--whale-radius);
-  background: var(--whale-glass);
+  background: var(--whale-surface);
   -webkit-backdrop-filter: var(--whale-blur);
   backdrop-filter: var(--whale-blur);
 }
@@ -102,10 +97,10 @@ body#whale-portal.page-transitioning:has(.ocean-landing) { overflow-y: visible; 
 @media (prefers-reduced-motion: no-preference) {
   .ocean-feature-grid.is-waiting .ocean-feature { opacity: 0; }
   .ocean-feature-grid.is-entering .ocean-feature {
-    animation: ocean-rise .6s cubic-bezier(.22, 1, .36, 1) calc(var(--order) * .1s) backwards;
+    animation: ocean-rise .3s cubic-bezier(.22, 1, .36, 1) calc(var(--order) * .1s) backwards;
   }
 }
-@keyframes ocean-rise { from { opacity: 0; transform: translateY(16px); } }
+@keyframes ocean-rise { from { opacity: 0; transform: translateY(8px); } }
 .ocean-overview {
   display: grid;
   grid-template-columns: 1.4fr 1fr;
@@ -120,7 +115,12 @@ body#whale-portal.page-transitioning:has(.ocean-landing) { overflow-y: visible; 
 .ocean-section-head { margin-bottom: 30px; text-align: center; }
 .ocean-section-head p, .ocean-guide-intro, .ocean-final p { margin-top: 10px; }
 .ocean-plan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 16px; }
-.ocean-plan-card > .liquid-surface__content {
+.ocean-plan-card {
+  min-width: 0;
+  border: 1px solid var(--border-color);
+  border-radius: var(--whale-radius);
+  background: var(--whale-surface);
+  backdrop-filter: var(--whale-blur);
   display: flex;
   flex-direction: column;
   padding: clamp(20px, 2.5vw, 26px);
@@ -135,7 +135,7 @@ body#whale-portal.page-transitioning:has(.ocean-landing) { overflow-y: visible; 
 .ocean-plan-facts span { display: inline-flex; align-items: center; gap: 6px; }
 .ocean-plan-facts svg { flex-shrink: 0; color: var(--whale-link); }
 .ocean-plan-link { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 15px; border-top: 1px solid var(--border-color); font-size: 14px; font-weight: 680; }
-.ocean-plan-status { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 15px; padding: 22px; border-radius: var(--whale-radius); background: var(--whale-glass); border: 1px solid var(--border-color); }
+.ocean-plan-status { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 15px; padding: 22px; border-radius: var(--whale-radius); background: var(--whale-surface); border: 1px solid var(--border-color); }
 .ocean-plan-status :is(button, a) { color: var(--whale-link); text-decoration: underline; text-underline-offset: 3px; }
 .ocean-price-note { margin-top: 18px; text-align: center; font-size: 13px; }
 
@@ -151,7 +151,7 @@ body#whale-portal.page-transitioning:has(.ocean-landing) { overflow-y: visible; 
 .ocean-faq-list details[open] summary svg { rotate: 45deg; }
 .ocean-faq-list details p { padding: 0 25px 17px 0; line-height: 1.75; }
 .ocean-final-inner, .ocean-footer > .ocean-shell { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px; }
-.ocean-final-inner { padding: clamp(24px, 4vw, 44px); background: var(--whale-glass); border-radius: var(--whale-radius); border: 1px solid var(--border-color); backdrop-filter: var(--whale-blur); }
+.ocean-final-inner { padding: clamp(24px, 4vw, 44px); background: var(--whale-surface); border-radius: var(--whale-radius); border: 1px solid var(--border-color); backdrop-filter: var(--whale-blur); }
 .ocean-footer { padding: 28px 0; color: var(--secondary-text-color); border-top: 1px solid var(--border-color); font-size: 13px; overflow-wrap: anywhere; }
 .ocean-footer .ocean-shell > div { display: flex; flex-wrap: wrap; gap: 14px; }
 .ocean-footer button { color: inherit; }
@@ -164,7 +164,7 @@ body#whale-portal.page-transitioning:has(.ocean-landing) { overflow-y: visible; 
   .ocean-landing { --ocean-header-gap: 120px; }
   .ocean-header { padding-top: 10px; }
   .ocean-dock { border-radius: var(--whale-radius); }
-  .ocean-dock > .liquid-surface__content { grid-template-columns: minmax(0, 1fr) auto; gap: 5px 8px; padding: 6px 8px 3px 12px; }
+  .ocean-dock { grid-template-columns: minmax(0, 1fr) auto; gap: 5px 8px; padding: 6px 8px 3px 12px; }
   .ocean-nav { grid-row: 2; grid-column: 1 / -1; justify-content: space-around; gap: 0; border-top: 1px solid var(--border-color); }
   .ocean-feature { padding: 22px 18px; }
 }
@@ -187,7 +187,7 @@ body#whale-portal.page-transitioning:has(.ocean-landing) { overflow-y: visible; 
   .ocean-hero .ocean-badge { margin-bottom: 21px; }
   .ocean-hero-copy { margin-top: 19px; }
   .ocean-hero-cta { margin-top: 24px; gap: 9px; }
-  .ocean-hero-cta .liquid-control { padding-inline: 17px; min-height: 46px; gap: 8px; font-size: 14px; }
+  .ocean-hero-cta .whale-button { padding-inline: 17px; min-height: 46px; gap: 8px; font-size: 14px; }
   .ocean-hero .ocean-platforms { margin-top: 16px; font-size: 11px; }
   .ocean-final-inner { justify-content: center; text-align: center; }
 }

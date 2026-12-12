@@ -34,7 +34,7 @@
 
 
 
-    <LiquidSurface class="auth-card">
+    <div class="auth-card">
 
       <div class="auth-header">
 
@@ -72,21 +72,7 @@
 
             <IconMail class="input-icon" />
 
-            <LiquidInput
-
-              type="email"
-
-              id="email"
-
-              v-model="formData.email"
-
-              class-name="auth-glass-field"
-
-              :placeholder="$t('auth.emailPlaceholder')"
-
-              required
-
-            />
+            <input type="email" id="email" v-model="formData.email" class="whale-input" :placeholder="$t('auth.emailPlaceholder')" required />
 
           </div>
 
@@ -104,21 +90,7 @@
 
             <IconLock class="input-icon" />
 
-            <LiquidInput
-
-              :type="showPassword ? 'text' : 'password'"
-
-              id="password"
-
-              v-model="formData.password"
-
-              class-name="auth-glass-field"
-
-              :placeholder="$t('auth.passwordPlaceholder')"
-
-              required
-
-            />
+            <input :type="showPassword ? 'text' : 'password'" id="password" v-model="formData.password" class="whale-input" :placeholder="$t('auth.passwordPlaceholder')" required />
 
             <div class="password-toggle" @click="showPassword = !showPassword">
 
@@ -140,10 +112,10 @@
 
           <div class="remember-me">
 
-            <div class="auth-remember">
-                  <LiquidSwitch v-model="formData.rememberMe" :aria-label="$t('common.rememberMe')" />
-                  <span aria-hidden="true">{{ $t('common.rememberMe') }}</span>
-                </div>
+            <label class="auth-remember">
+              <input type="checkbox" role="switch" class="whale-switch" v-model="formData.rememberMe" :aria-label="$t('common.rememberMe')" />
+              <span aria-hidden="true">{{ $t('common.rememberMe') }}</span>
+            </label>
 
           </div>
 
@@ -157,13 +129,7 @@
 
 
 
-        <LiquidButton
-          class="auth-submit"
-          type="submit"
-          variant="filled"
-          :label="$t(loading ? 'common.loading' : 'common.login')"
-          :disabled="loading"
-        />
+        <button class="whale-button whale-button-primary auth-submit" type="submit" :disabled="loading">{{ $t(loading ? 'common.loading' : 'common.login') }}</button>
 
       </form>
 
@@ -195,7 +161,7 @@
 
       </div>
 
-    </LiquidSurface>
+    </div>
 
 
 
@@ -224,10 +190,6 @@
 
 
 <script>
-import LiquidSurface from '@/components/liquid/LiquidSurface.vue';
-import LiquidSwitch from '@/components/liquid/LiquidSwitch.vue';
-import LiquidButton from '@/components/liquid/LiquidButton.vue';
-import LiquidInput from '@/components/liquid/LiquidInput.vue';
 import { ref, reactive, onMounted, onBeforeUnmount } from 'vue';
 
 import { useRouter } from 'vue-router';
@@ -274,10 +236,6 @@ export default {
   name: 'LoginView',
 
   components: {
-    LiquidSurface,
-    LiquidSwitch,
-    LiquidButton,
-    LiquidInput,
 
     ThemeToggle,
 

@@ -787,10 +787,6 @@ router.beforeEach(async (to, from, next) => {
 
   } else {
 
-    document.body.classList.add('page-transitioning');
-
-    
-
     if (to.meta.keepAlive && to.name) {
 
       pageCache.addRouteToCache(to.name);
@@ -806,18 +802,6 @@ router.beforeEach(async (to, from, next) => {
     next();
 
   }
-
-});
-
-
-
-router.afterEach(() => {
-
-  setTimeout(() => {
-
-    document.body.classList.remove('page-transitioning');
-
-  }, 400);
 
 });
 

@@ -1,26 +1,22 @@
 <template>
-  <LiquidSheet :open="visible" :aria-label="accessibleTitle" :dismissible="clickOverlayToClose" @close="close">
+  <WhaleDialog :open="visible" :aria-label="accessibleTitle" :dismissible="clickOverlayToClose" @close="close">
     <div class="whale-dialog-heading">
       <h2 v-html="title"></h2>
-      <LiquidButton v-if="showCloseIcon" variant="clear" :icon="CloseIcon" :aria-label="$t('common.close')" @activate="close">
-        <template #fallback-icon><IconX :size="19" aria-hidden="true" /></template>
-      </LiquidButton>
+      <button class="whale-icon-button" type="button" v-if="showCloseIcon" :aria-label="$t('common.close')" @click="close"><IconX :size="19" aria-hidden="true" /></button>
     </div>
     <div class="whale-prose" v-html="content"></div>
     <div v-if="showCancelButton || showConfirmButton" class="dialog-actions">
-      <LiquidButton v-if="showCancelButton" :label="cancelButtonText || $t(cancelButtonI18nKey)" @activate="close" />
-      <LiquidButton v-if="showConfirmButton" variant="filled" :label="confirmButtonText || $t(confirmButtonI18nKey)" @activate="confirm" />
+      <button class="whale-button" type="button" v-if="showCancelButton" @click="close">{{ cancelButtonText || $t(cancelButtonI18nKey) }}</button>
+      <button class="whale-button whale-button-primary" type="button" v-if="showConfirmButton" @click="confirm">{{ confirmButtonText || $t(confirmButtonI18nKey) }}</button>
     </div>
-  </LiquidSheet>
+  </WhaleDialog>
 </template>
 
 <script setup>
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { IconX } from '@tabler/icons-vue';
-import CloseIcon from '@tabler/icons-react/icons/IconX';
-import LiquidButton from '@/components/liquid/LiquidButton.vue';
-import LiquidSheet from '@/components/liquid/LiquidSheet.vue';
+import WhaleDialog from '@/components/common/WhaleDialog.vue';
 
 const props = defineProps({
   showDialog: Boolean,

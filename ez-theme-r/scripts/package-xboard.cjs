@@ -23,7 +23,7 @@ const fields=[
   ['dashboard_notice_text','仪表盘横幅介绍','你的订阅、用量与账户信息，在这里一目了然。'],
   ['support_url','外部客服地址（留空使用工单）',''],['copyright','页脚版权（留空自动生成）',''],
 ];
-const metadata={name:themeName,description:'Whale Network · 水下舷窗落地页、Liquid Glass 用户门户与实时面板套餐。',version,images:'',configs:fields.map(([field_name,label,default_value])=>({field_name,label,default_value,field_type:'input'}))};
+const metadata={name:themeName,description:'Whale Network · 灰阶粒子首页、Vue 用户门户与实时面板套餐。',version,images:'',configs:fields.map(([field_name,label,default_value])=>({field_name,label,default_value,field_type:'input'}))};
 metadata.configs.push({field_name:'appearance',label:'默认外观',field_type:'select',default_value:'dark',select_options:{system:'跟随系统',light:'浅色',dark:'深色'}});
 const php=`@php\n  $displayBrand = trim((string) ($theme_config['brand_name'] ?? '')) ?: trim((string) ($title ?? 'Whale Network'));\n@endphp\n`;
 const runtime=`<script>window.WHALE_THEME_CONFIG = @json($theme_config ?? []); window.WHALE_SITE = @json(['title' => $displayBrand, 'logo' => $logo ?? '', 'description' => $description ?? '']);
@@ -72,9 +72,15 @@ const bootLoader=`<div id="app"><div class="whale-boot" role="status" aria-live=
 const blade=php+index.replace(/<title>[\s\S]*?<\/title>/,'<title>{{ $displayBrand }}</title>').replace('href="./whale-logo.svg"','href="'+publicPath+'whale-logo.svg"').replace('</head>',bootStyles+runtime+'</head>').replace('<div id="app"></div>',bootLoader);
 writeFileSync(join(source,'dashboard.blade.php'),blade);
 writeFileSync(join(source,'config.json'),JSON.stringify(metadata,null,2));
-copyFileSync(join(root,'README.WHALE.md'),join(source,'README.WHALE.md'));
-copyFileSync(join(root,'UPSTREAM.md'),join(source,'UPSTREAM.md'));
-copyFileSync(join(root,'CHANGELOG.WHALE.md'),join(source,'CHANGELOG.WHALE.md'));
+const documents = {
+  'README.WHALE.md': 'docs/INSTALL.md',
+  'UPSTREAM.md': 'docs/UPSTREAM.md',
+  'CHANGELOG.WHALE.md': 'CHANGELOG.md',
+  'THIRD_PARTY_NOTICES.md': 'THIRD_PARTY_NOTICES.md',
+};
+for (const [name, file] of Object.entries(documents)) {
+  copyFileSync(join(root, '..', file), join(source, name));
+}
 const files=[];
 function walk(dir){for(const item of readdirSync(dir,{withFileTypes:true})){const file=join(dir,item.name);if(item.isDirectory())walk(file);else if(item.isFile()&&item.name!=='index.html')files.push(file);}}
 walk(source);files.sort();

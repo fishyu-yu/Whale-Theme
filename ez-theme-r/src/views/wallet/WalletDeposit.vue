@@ -45,7 +45,7 @@
 
           <!-- 预设金额选择 -->
           <div class="amount-selection">
-            <LiquidList class="period-cards" :selected="selectedAmount">
+            <div class="period-cards">
               <!-- 骨架屏 - 当货币符号加载中显示 -->
               <template v-if="loading.config">
                 <div v-for="i in 4" :key="`skeleton-${i}`" class="period-card skeleton-card">
@@ -61,7 +61,6 @@
                   :key="index"
                   class="period-card"
                   type="button"
-                  :data-liquid-option="amount"
                   :aria-pressed="selectedAmount === amount"
                   :class="{ active: selectedAmount === amount }"
                   @click="selectAmount(amount)"
@@ -74,7 +73,7 @@
                   </span>
                 </button>
               </template>
-            </LiquidList>
+            </div>
           </div>
 
           <!-- 自定义金额输入 -->
@@ -122,7 +121,6 @@
 </template>
 
 <script setup name="WalletDeposit">
-import LiquidList from '@/components/liquid/LiquidList.vue';
 import { ref, computed, onMounted, reactive } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useToast } from '@/composables/useToast';
@@ -279,12 +277,6 @@ onMounted(() => {
       border-color: rgba(var(--theme-color-rgb), 0.3);
     }
     
-    &.glassmorphism {
-      background-color: rgba(var(--card-background-rgb, 255, 255, 255), 0.7);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      will-change: backdrop-filter, background-color;
-    }
     
     .card-header {
       display: flex;

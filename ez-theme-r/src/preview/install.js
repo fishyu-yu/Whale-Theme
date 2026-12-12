@@ -52,7 +52,7 @@ axios.defaults.adapter=async config=>{
   else if(path==='/user/getStat')data=[0,0,0];
   else if(path==='/user/knowledge/fetch')data=url.searchParams.has('id')?docs.find(d=>String(d.id)===url.searchParams.get('id')):docs;
   else if(path==='/user/order/fetch')data=[];
-  else if(path==='/user/order/detail'&&url.searchParams.get('trade_no')==='liquid-demo')data={trade_no:'liquid-demo',status:0,period:'month_price',total_amount:1500,created_at:now,plan:plans[0]};
+  else if(path==='/user/order/detail'&&url.searchParams.get('trade_no')==='demo-order')data={trade_no:'demo-order',status:0,period:'month_price',total_amount:1500,created_at:now,plan:plans[0]};
   else if(path==='/user/order/getPaymentMethod')data=[{id:1,name:'示例付款方式 A'},{id:2,name:'示例付款方式 B'}];
   else if(path==='/user/ticket/fetch')data=[];
   else if(path==='/user/server/fetch')data=[];
