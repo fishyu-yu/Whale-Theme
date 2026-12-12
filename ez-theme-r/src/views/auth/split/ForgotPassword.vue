@@ -13,7 +13,7 @@
 
         <router-link class="site-name" v-if="showSiteName" :class="siteNameColorClass" to="/landing" aria-label="返回首页">
 
-          {{ SITE_CONFIG.siteName }}
+          <BrandLogo :src="SITE_CONFIG.logoUrl" />{{ SITE_CONFIG.siteName }}
 
         </router-link>
 
@@ -32,13 +32,7 @@
 
         <!-- 顶部工具栏：语言选择器和主题切换 -->
 
-        <div class="top-toolbar">
-
-          <ThemeToggle />
-
-          <LanguageSelector />
-
-        </div>
+        <div class="top-toolbar"><AuthPreferences /></div>
 
 
         <div class="auth-form-container" v-if="configLoading">
@@ -54,7 +48,7 @@
         </div>
 
 
-        <div class="auth-form-container" v-else>
+        <LiquidSurface class="auth-form-container" v-else>
 
           <div class="auth-header">
 
@@ -81,13 +75,13 @@
 
                 <IconMail class="input-icon" />
 
-                <input
+                <LiquidInput
 
                   type="email"
 
                   id="email"
 
-                  class="form-control"
+                  class-name="auth-glass-field"
 
                   v-model="formData.email"
 
@@ -112,13 +106,13 @@
 
                   <IconCode class="input-icon" />
 
-                  <input
+                  <LiquidInput
 
                     type="text"
 
                     id="verificationCode"
 
-                    class="form-control"
+                    class-name="auth-glass-field"
 
                     v-model="formData.verificationCode"
 
@@ -161,13 +155,13 @@
 
                 <IconLock class="input-icon" />
 
-                <input
+                <LiquidInput
 
                   :type="showPassword ? 'text' : 'password'"
 
                   id="newPassword"
 
-                  class="form-control"
+                  class-name="auth-glass-field"
 
                   v-model="formData.newPassword"
 
@@ -198,13 +192,13 @@
 
                 <IconLock class="input-icon" />
 
-                <input
+                <LiquidInput
 
                   :type="showConfirmPassword ? 'text' : 'password'"
 
                   id="confirmPassword"
 
-                  class="form-control"
+                  class-name="auth-glass-field"
 
                   v-model="formData.confirmPassword"
 
@@ -227,31 +221,13 @@
             </div>
 
 
-            <button
-
-              class="btn btn-primary btn-block"
-
-              :disabled="loading || !formData.email || !formData.verificationCode || !formData.newPassword || !formData.confirmPassword || !configLoaded"
-
+            <LiquidButton
+              class="auth-submit"
               type="submit"
-
-            >
-
-              <span v-if="loading" class="loading-wrapper">
-
-                <span>{{ $t('common.loading') }}</span>
-
-              </span>
-
-              <span v-else>
-
-                {{ $t('common.resetPassword') }}
-
-                <IconArrowRight class="icon-right" />
-
-              </span>
-
-            </button>
+              variant="filled"
+              :label="$t(loading ? 'common.loading' : 'common.resetPassword')"
+              :disabled="loading || !formData.email || !formData.verificationCode || !formData.newPassword || !formData.confirmPassword || !configLoaded"
+            />
 
           </form>
 
@@ -273,7 +249,7 @@
 
           </div>
 
-        </div>
+        </LiquidSurface>
 
       </div>
 
@@ -307,6 +283,9 @@
 
 
 <script>
+import LiquidSurface from '@/components/liquid/LiquidSurface.vue';
+import LiquidButton from '@/components/liquid/LiquidButton.vue';
+import LiquidInput from '@/components/liquid/LiquidInput.vue';
 
 import { reactive, ref, onMounted, computed } from 'vue';
 import { useCaptcha } from '@/composables/useCaptcha';
@@ -317,9 +296,7 @@ import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 
 import BrandLogo from '@/components/common/BrandLogo.vue';
-import ThemeToggle from '@/components/common/ThemeToggle.vue';
-
-import LanguageSelector from '@/components/common/LanguageSelector.vue';
+import AuthPreferences from '@/components/auth/AuthPreferences.vue';
 
 import { isValidEmail } from '@/utils/validators';
 
@@ -331,7 +308,6 @@ import IconCode from '@/components/icons/IconCode.vue';
 
 import IconLock from '@/components/icons/IconLock.vue';
 
-import IconArrowRight from '@/components/icons/IconArrowRight.vue';
 
 import IconSend from '@/components/icons/IconSend.vue';
 
@@ -383,11 +359,12 @@ export default {
   name: 'ForgotPasswordView',
 
   components: {
+    LiquidSurface,
+    LiquidButton,
+    LiquidInput,
     BrandLogo,
 
-    ThemeToggle,
-
-    LanguageSelector,
+    AuthPreferences,
 
     IconMail,
 
@@ -395,7 +372,6 @@ export default {
 
     IconLock,
 
-    IconArrowRight,
 
     IconSend,
 

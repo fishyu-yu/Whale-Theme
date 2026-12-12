@@ -34,7 +34,7 @@
 
 
 
-    <div class="auth-card">
+    <LiquidSurface class="auth-card">
 
       <div class="auth-header">
 
@@ -72,7 +72,7 @@
 
             <IconMail class="input-icon" />
 
-            <input
+            <LiquidInput
 
               type="email"
 
@@ -80,7 +80,7 @@
 
               v-model="formData.email"
 
-              class="form-control"
+              class-name="auth-glass-field"
 
               :placeholder="$t('auth.emailPlaceholder')"
 
@@ -104,7 +104,7 @@
 
             <IconLock class="input-icon" />
 
-            <input
+            <LiquidInput
 
               :type="showPassword ? 'text' : 'password'"
 
@@ -112,7 +112,7 @@
 
               v-model="formData.password"
 
-              class="form-control"
+              class-name="auth-glass-field"
 
               :placeholder="$t('auth.passwordPlaceholder')"
 
@@ -140,15 +140,10 @@
 
           <div class="remember-me">
 
-            <label class="checkbox-container">
-
-              <input type="checkbox" v-model="formData.rememberMe" />
-
-              <span class="checkmark"></span>
-
-              <span class="checkbox-label">{{ $t('common.rememberMe') }}</span>
-
-            </label>
+            <div class="auth-remember">
+                  <LiquidSwitch v-model="formData.rememberMe" :aria-label="$t('common.rememberMe')" />
+                  <span aria-hidden="true">{{ $t('common.rememberMe') }}</span>
+                </div>
 
           </div>
 
@@ -162,31 +157,13 @@
 
 
 
-        <button
-
+        <LiquidButton
+          class="auth-submit"
           type="submit"
-
-          class="btn btn-primary btn-block"
-
+          variant="filled"
+          :label="$t(loading ? 'common.loading' : 'common.login')"
           :disabled="loading"
-
-        >
-
-          <span v-if="loading" class="loading-wrapper">
-
-            <span>{{ $t('common.loading') }}</span>
-
-          </span>
-
-          <span v-else>
-
-            {{ $t('common.login') }}
-
-            <IconArrowRight class="icon-right" />
-
-          </span>
-
-        </button>
+        />
 
       </form>
 
@@ -218,7 +195,7 @@
 
       </div>
 
-    </div>
+    </LiquidSurface>
 
 
 
@@ -247,6 +224,10 @@
 
 
 <script>
+import LiquidSurface from '@/components/liquid/LiquidSurface.vue';
+import LiquidSwitch from '@/components/liquid/LiquidSwitch.vue';
+import LiquidButton from '@/components/liquid/LiquidButton.vue';
+import LiquidInput from '@/components/liquid/LiquidInput.vue';
 import { ref, reactive, onMounted, onBeforeUnmount } from 'vue';
 
 import { useRouter } from 'vue-router';
@@ -263,7 +244,6 @@ import IconMail from '@/components/icons/IconMail.vue';
 
 import IconLock from '@/components/icons/IconLock.vue';
 
-import IconArrowRight from '@/components/icons/IconArrowRight.vue';
 
 import IconEye from '@/components/icons/IconEye.vue';
 
@@ -294,6 +274,10 @@ export default {
   name: 'LoginView',
 
   components: {
+    LiquidSurface,
+    LiquidSwitch,
+    LiquidButton,
+    LiquidInput,
 
     ThemeToggle,
 
@@ -303,7 +287,6 @@ export default {
 
     IconLock,
 
-    IconArrowRight,
 
     IconEye,
 

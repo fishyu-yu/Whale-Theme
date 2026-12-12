@@ -42,7 +42,7 @@
     </div>
 
 
-    <div class="auth-card" v-else>
+    <LiquidSurface class="auth-card" v-else>
 
       <div class="auth-header">
 
@@ -116,25 +116,18 @@
 
 
               <div class="suffix-dropdown" v-if="showSuffixDropdown">
-
-                <div
-
-                  v-for="suffix in config.email_whitelist_suffix"
-
-                  :key="suffix"
-
-                  class="suffix-option"
-
-                  :class="{ active: suffix === selectedSuffix }"
-
-                  @click.stop="selectSuffix(suffix)"
-
-                >
-
-                  {{ suffix }}
-
-                </div>
-
+                <LiquidList :selected="selectedSuffix">
+                  <button
+                    type="button"
+                    :data-liquid-option="suffix"
+                    :aria-pressed="suffix === selectedSuffix"
+                    v-for="suffix in config.email_whitelist_suffix"
+                    :key="suffix"
+                    class="suffix-option"
+                    :class="{ active: suffix === selectedSuffix }"
+                    @click.stop="selectSuffix(suffix)"
+                  >{{ suffix }}</button>
+                </LiquidList>
               </div>
 
             </div>
@@ -148,13 +141,13 @@
 
             <IconMail class="input-icon" />
 
-            <input
+            <LiquidInput
 
               type="email"
 
               id="email"
 
-              class="form-control"
+              class-name="auth-glass-field"
 
               v-model="formData.email"
 
@@ -185,13 +178,13 @@
 
               <IconCode class="input-icon" />
 
-              <input
+              <LiquidInput
 
                 type="text"
 
                 id="verificationCode"
 
-                class="form-control"
+                class-name="auth-glass-field"
 
                 v-model="formData.verificationCode"
 
@@ -238,13 +231,13 @@
 
             <IconLock class="input-icon" />
 
-            <input
+            <LiquidInput
 
               :type="showPassword ? 'text' : 'password'"
 
               id="password"
 
-              class="form-control"
+              class-name="auth-glass-field"
 
               v-model="formData.password"
 
@@ -277,13 +270,13 @@
 
             <IconLock class="input-icon" />
 
-            <input
+            <LiquidInput
 
               :type="showConfirmPassword ? 'text' : 'password'"
 
               id="confirmPassword"
 
-              class="form-control"
+              class-name="auth-glass-field"
 
               v-model="formData.confirmPassword"
 
@@ -326,13 +319,13 @@
 
             <IconTicket class="input-icon" />
 
-            <input
+            <LiquidInput
 
               type="text"
 
               id="inviteCode"
 
-              class="form-control"
+              class-name="auth-glass-field"
 
               v-model="formData.inviteCode"
 
@@ -383,31 +376,13 @@
 
         <div class="form-group">
 
-          <button
-
+          <LiquidButton
+            class="auth-submit"
             type="submit"
-
-            class="btn btn-primary btn-block"
-
+            variant="filled"
+            :label="$t(loading ? 'common.loading' : 'auth.createAccount')"
             :disabled="loading || !formData.agreeTerms || !configLoaded"
-
-          >
-
-            <span v-if="loading" class="loading-wrapper">
-
-              <span class="">{{ $t('common.loading') }}</span>
-
-            </span>
-
-            <span v-else class="">
-
-              {{ $t('auth.createAccount') }}
-
-              <IconArrowRight class="icon-right" />
-
-            </span>
-
-          </button>
+          />
 
         </div>
 
@@ -439,7 +414,7 @@
 
       </div>
 
-    </div>
+    </LiquidSurface>
 
 
     <!-- 验证码弹窗 -->
@@ -469,6 +444,10 @@
 
 
 <script>
+import LiquidList from '@/components/liquid/LiquidList.vue';
+import LiquidSurface from '@/components/liquid/LiquidSurface.vue';
+import LiquidButton from '@/components/liquid/LiquidButton.vue';
+import LiquidInput from '@/components/liquid/LiquidInput.vue';
 
 import { reactive, ref, onMounted, onBeforeUnmount, computed } from 'vue';
 import { useCaptcha } from '@/composables/useCaptcha';
@@ -496,7 +475,6 @@ import IconTicket from '@/components/icons/IconTicket.vue';
 
 import IconSend from '@/components/icons/IconSend.vue';
 
-import IconArrowRight from '@/components/icons/IconArrowRight.vue';
 
 import IconEye from '@/components/icons/IconEye.vue';
 
@@ -525,6 +503,10 @@ export default {
   name: 'RegisterView',
 
   components: {
+    LiquidList,
+    LiquidSurface,
+    LiquidButton,
+    LiquidInput,
 
     ThemeToggle,
 
@@ -540,7 +522,6 @@ export default {
 
     IconSend,
 
-    IconArrowRight,
 
     IconEye,
 

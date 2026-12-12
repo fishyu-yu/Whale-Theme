@@ -165,30 +165,33 @@
               <span>{{ $t('payment.payment_method') }}</span>
             </div>
             
-            <div class="payment-methods" v-if="!loading.methods">
-              <div 
-                class="payment-method-item" 
+            <LiquidList class="payment-methods" :selected="selectedMethod" v-if="!loading.methods">
+              <button
+                class="payment-method-item"
+                type="button"
+                :data-liquid-option="method.id"
+                :aria-pressed="selectedMethod === method.id"
                 v-for="method in paymentMethods" 
                 :key="method.id" 
                 :class="{ 'active': selectedMethod === method.id }"
                 @click="selectMethod(method.id)"
               >
-                <div class="method-icon">
+                <span class="method-icon">
                   <IconCreditCard v-if="!method.icon" />
                   <img v-else :src="method.icon" :alt="method.name" />
-                </div>
-                <div class="method-details">
-                  <div class="method-name">{{ method.name }}</div>
-                  <div class="method-fee" v-if="method.handling_fee_percent || method.handling_fee_fixed">
+                </span>
+                <span class="method-details">
+                  <span class="method-name">{{ method.name }}</span>
+                  <span class="method-fee" v-if="method.handling_fee_percent || method.handling_fee_fixed">
                     {{ formatFee(method) }}
-                  </div>
-                </div>
-                <div class="method-check">
+                  </span>
+                </span>
+                <span class="method-check">
                   <IconCircleCheck v-if="selectedMethod === method.id" />
                   <IconCircle v-else />
-                </div>
-              </div>
-            </div>
+                </span>
+              </button>
+            </LiquidList>
             
             <!-- 支付方式骨架屏 -->
             <div class="skeleton-card" v-else>
@@ -303,11 +306,11 @@
         </div>
         <div v-if="showConfettiAnimation" class="confetti-container">
           <ConfettiExplosion
-            :particleCount="150"
+            :particleCount="32"
             :force="0.4"
             :stageWidth="window.innerWidth"
             :stageHeight="window.innerHeight"
-            :colors="['#ffcc00', '#ff8800', '#ff3333', '#26A65B', '#42A5F5', '#9C27B0']"
+            :colors="['#fafafa', '#d6d3d1', '#a8a29e']"
           />
         </div>
       </div>
@@ -403,6 +406,7 @@
 </template>
 
 <script>
+import LiquidList from '@/components/liquid/LiquidList.vue';
 import { ref, reactive, onMounted, computed, onBeforeUnmount, nextTick, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useToast } from '@/composables/useToast';
@@ -433,6 +437,7 @@ import { detectBrowser } from '@/utils/baseConfig';
 export default {
   name: 'PaymentView',
   components: {
+    LiquidList,
     IconCheck,
     IconX,
     IconCreditCard,
@@ -1612,12 +1617,10 @@ export default {
           align-items: center;
           justify-content: center;
           margin: 0 auto;
-          animation: zoomIn 0.5s ease, pulse 2s infinite ease-in-out;
-          box-shadow: 0 0 30px rgba(var(--theme-color-rgb), 0.7);
-          
+          box-shadow: 0 0 30px rgba(var(--theme-color-rgb), .12);
+
           .check-icon {
-            color: white;
-            animation: bounceIn 0.8s ease 0.2s both;
+            color: var(--btn-text-color);
           }
         }
       }
@@ -1625,13 +1628,11 @@ export default {
       h2 {
         font-size: 28px;
         margin-bottom: 16px;
-        animation: slideUp 0.5s ease 0.4s both;
       }
       
       p {
         font-size: 16px;
         opacity: 0.8;
-        animation: slideUp 0.5s ease 0.6s both;
       }
     }
     
@@ -1668,66 +1669,10 @@ export default {
     100% { transform: translateX(300%); }
   }
   
-  @keyframes zoomIn {
-    from { transform: scale(0); }
-    to { transform: scale(1); }
+  @media (prefers-reduced-motion: reduce) {
+    .confetti-container { display: none; }
   }
-  
-  @keyframes bounceIn {
-    0% { transform: scale(0); }
-    50% { transform: scale(1.2); }
-    100% { transform: scale(1); }
-  }
-  
-  @keyframes slideUp {
-    from { 
-      opacity: 0; 
-      transform: translateY(30px);
-    }
-    to { 
-      opacity: 1; 
-      transform: translateY(0);
-    }
-  }
-  
-  @keyframes pulse {
-    0% { box-shadow: 0 0 20px rgba(var(--theme-color-rgb), 0.7); }
-    50% { box-shadow: 0 0 40px rgba(var(--theme-color-rgb), 0.9); }
-    100% { box-shadow: 0 0 20px rgba(var(--theme-color-rgb), 0.7); }
-  }
-  
-  @keyframes confetti-fall {
-    0% {
-      top: -20px;
-      opacity: 1;
-      transform: translateY(0) rotateX(0) rotateY(0);
-    }
-    100% {
-      top: 100%;
-      opacity: 0.3;
-      transform: translateY(0) rotateX(720deg) rotateY(360deg);
-    }
-  }
-  
-  @keyframes confetti-shake {
-    0% {
-      transform: translateX(0);
-    }
-    25% {
-      transform: translateX(15px);
-    }
-    50% {
-      transform: translateX(-15px);
-    }
-    75% {
-      transform: translateX(8px);
-    }
-    100% {
-      transform: translateX(0);
-    }
-  }
-  
-  
+
   @media (max-width: 768px) {
     .content-wrapper {
       flex-direction: column;

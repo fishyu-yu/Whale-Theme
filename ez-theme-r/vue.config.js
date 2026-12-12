@@ -96,6 +96,26 @@ module.exports = defineConfig({
     }
 
     if (isProd) {
+      const licenses = {
+        'liquid-glass.txt': ['@zakisheriff/liquid-glass', '../LICENSE'],
+        'liquid-glass-notices.md': ['@zakisheriff/liquid-glass', '../THIRD_PARTY_NOTICES.md'],
+        'react.txt': ['react', 'LICENSE'],
+        'react-dom.txt': ['react-dom', 'LICENSE'],
+        'scheduler.txt': ['scheduler', 'LICENSE'],
+        'tabler-icons.txt': ['@tabler/icons-react/package.json', 'LICENSE'],
+      };
+      config.plugins.push({
+        apply(compiler) {
+          compiler.hooks.thisCompilation.tap('WhaleDependencyLicenses', compilation => {
+            compilation.hooks.processAssets.tap({ name: 'WhaleDependencyLicenses', stage: webpack.Compilation.PROCESS_ASSETS_STAGE_ADDITIONAL }, () => {
+              for (const [file, [dependency, notice]] of Object.entries(licenses)) {
+                const directory = path.dirname(require.resolve(dependency));
+                compilation.emitAsset('licenses/' + file, new webpack.sources.RawSource(fs.readFileSync(path.join(directory, notice))));
+              }
+            });
+          });
+        },
+      });
       config.optimization = {
         ...config.optimization,
         splitChunks: {

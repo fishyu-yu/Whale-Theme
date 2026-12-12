@@ -15,7 +15,7 @@
 
         <router-link class="site-name" v-if="showSiteName" :class="siteNameColorClass" to="/landing" aria-label="返回首页">
 
-          {{ SITE_CONFIG.siteName }}
+          <BrandLogo :src="SITE_CONFIG.logoUrl" />{{ SITE_CONFIG.siteName }}
 
         </router-link>
 
@@ -34,13 +34,7 @@
 
         <!-- 顶部工具栏：语言选择器和主题切换 -->
 
-        <div class="top-toolbar">
-
-          <ThemeToggle />
-
-          <LanguageSelector />
-
-        </div>
+        <div class="top-toolbar"><AuthPreferences /></div>
 
 
         <div class="auth-form-container" v-if="configLoading">
@@ -56,7 +50,7 @@
         </div>
 
 
-        <div class="auth-form-container" v-else>
+        <LiquidSurface class="auth-form-container" v-else>
 
           <div class="auth-header">
 
@@ -120,25 +114,18 @@
 
 
                   <div class="suffix-dropdown" v-if="showSuffixDropdown">
-
-                    <div
-
-                      v-for="suffix in config.email_whitelist_suffix"
-
-                      :key="suffix"
-
-                      class="suffix-option"
-
-                      :class="{ active: suffix === selectedSuffix }"
-
-                      @click.stop="selectSuffix(suffix)"
-
-                    >
-
-                      {{ suffix }}
-
-                    </div>
-
+                    <LiquidList :selected="selectedSuffix">
+                      <button
+                        type="button"
+                        :data-liquid-option="suffix"
+                        :aria-pressed="suffix === selectedSuffix"
+                        v-for="suffix in config.email_whitelist_suffix"
+                        :key="suffix"
+                        class="suffix-option"
+                        :class="{ active: suffix === selectedSuffix }"
+                        @click.stop="selectSuffix(suffix)"
+                      >{{ suffix }}</button>
+                    </LiquidList>
                   </div>
 
                 </div>
@@ -152,13 +139,13 @@
 
                 <IconMail class="input-icon" />
 
-                <input
+                <LiquidInput
 
                   type="email"
 
                   id="email"
 
-                  class="form-control"
+                  class-name="auth-glass-field"
 
                   v-model="formData.email"
 
@@ -189,13 +176,13 @@
 
                   <IconCode class="input-icon" />
 
-                  <input
+                  <LiquidInput
 
                     type="text"
 
                     id="verificationCode"
 
-                    class="form-control"
+                    class-name="auth-glass-field"
 
                     v-model="formData.verificationCode"
 
@@ -242,13 +229,13 @@
 
                 <IconLock class="input-icon" />
 
-                <input
+                <LiquidInput
 
                   :type="showPassword ? 'text' : 'password'"
 
                   id="password"
 
-                  class="form-control"
+                  class-name="auth-glass-field"
 
                   v-model="formData.password"
 
@@ -281,13 +268,13 @@
 
                 <IconLock class="input-icon" />
 
-                <input
+                <LiquidInput
 
                   :type="showConfirmPassword ? 'text' : 'password'"
 
                   id="confirmPassword"
 
-                  class="form-control"
+                  class-name="auth-glass-field"
 
                   v-model="formData.confirmPassword"
 
@@ -330,13 +317,13 @@
 
                 <IconTicket class="input-icon" />
 
-                <input
+                <LiquidInput
 
                   type="text"
 
                   id="inviteCode"
 
-                  class="form-control"
+                  class-name="auth-glass-field"
 
                   v-model="formData.inviteCode"
 
@@ -387,31 +374,13 @@
 
             <div class="form-group">
 
-              <button
-
+              <LiquidButton
+                class="auth-submit"
                 type="submit"
-
-                class="btn btn-primary btn-block"
-
+                variant="filled"
+                :label="$t(loading ? 'common.loading' : 'auth.createAccount')"
                 :disabled="loading || !formData.agreeTerms || !configLoaded"
-
-              >
-
-                <span v-if="loading" class="loading-wrapper">
-
-                  <span class="">{{ $t('common.loading') }}</span>
-
-                </span>
-
-                <span v-else class="">
-
-                  {{ $t('auth.createAccount') }}
-
-                  <IconArrowRight class="icon-right" />
-
-                </span>
-
-              </button>
+              />
 
             </div>
 
@@ -443,7 +412,7 @@
 
           </div>
 
-        </div>
+        </LiquidSurface>
 
       </div>
 
@@ -477,6 +446,10 @@
 
 
 <script>
+import LiquidList from '@/components/liquid/LiquidList.vue';
+import LiquidSurface from '@/components/liquid/LiquidSurface.vue';
+import LiquidButton from '@/components/liquid/LiquidButton.vue';
+import LiquidInput from '@/components/liquid/LiquidInput.vue';
 
 import { reactive, ref, onMounted, onBeforeUnmount, computed } from 'vue';
 import { useCaptcha } from '@/composables/useCaptcha';
@@ -489,9 +462,7 @@ import { useI18n } from 'vue-i18n';
 import { useToast } from '@/composables/useToast';
 
 import BrandLogo from '@/components/common/BrandLogo.vue';
-import ThemeToggle from '@/components/common/ThemeToggle.vue';
-
-import LanguageSelector from '@/components/common/LanguageSelector.vue';
+import AuthPreferences from '@/components/auth/AuthPreferences.vue';
 
 import { isValidEmail } from '@/utils/validators';
 
@@ -505,7 +476,6 @@ import IconTicket from '@/components/icons/IconTicket.vue';
 
 import IconSend from '@/components/icons/IconSend.vue';
 
-import IconArrowRight from '@/components/icons/IconArrowRight.vue';
 
 import IconEye from '@/components/icons/IconEye.vue';
 
@@ -560,11 +530,13 @@ export default {
   name: 'RegisterView',
 
   components: {
+    LiquidList,
+    LiquidSurface,
+    LiquidButton,
+    LiquidInput,
     BrandLogo,
 
-    ThemeToggle,
-
-    LanguageSelector,
+    AuthPreferences,
 
     IconMail,
 
@@ -576,7 +548,6 @@ export default {
 
     IconSend,
 
-    IconArrowRight,
 
     IconEye,
 

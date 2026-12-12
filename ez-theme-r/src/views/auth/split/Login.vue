@@ -6,8 +6,8 @@
       <!-- 左侧背景区域 -->
       <div class="auth-split-left" :style="leftSideStyles">
         <div class="left-content-overlay"></div>
-        <router-link class="site-name"  v-if="showSiteName" :class="siteNameColorClass" to="/landing" aria-label="返回首页">
-          {{ SITE_CONFIG.siteName }}
+        <router-link class="site-name" v-if="showSiteName" :class="siteNameColorClass" to="/landing" aria-label="返回首页">
+          <BrandLogo :src="SITE_CONFIG.logoUrl" />{{ SITE_CONFIG.siteName }}
         </router-link>
         <div class="greeting-text" v-if="showGreeting" :class="greetingColorClass">
           {{ greetingMessage }}
@@ -17,10 +17,7 @@
       <!-- 右侧表单区域 -->
       <div class="auth-split-right">
         <!-- 顶部工具栏：语言选择器和主题切换 -->
-        <div class="top-toolbar">
-          <ThemeToggle />
-          <LanguageSelector />
-        </div>
+        <div class="top-toolbar"><AuthPreferences /></div>
 
         <div class="auth-form-container" v-if="configLoading">
           <div class="loading-container">
@@ -29,7 +26,7 @@
           </div>
         </div>
 
-        <div class="auth-form-container" v-else>
+        <LiquidSurface class="auth-form-container" v-else>
           <div class="auth-header">
             <router-link class="auth-logo" to="/landing" aria-label="返回首页">
               <BrandLogo :src="SITE_CONFIG.logoUrl" />
@@ -43,11 +40,11 @@
               <label for="email">{{ $t('common.email') }} <span class="required">*</span></label>
               <div class="input-with-icon">
                 <IconMail class="input-icon" />
-                <input
+                <LiquidInput
                   type="email"
                   id="email"
                   v-model="formData.email"
-                  class="form-control"
+                  class-name="auth-glass-field"
                   :placeholder="$t('auth.emailPlaceholder')"
                   required
                 />
@@ -59,11 +56,11 @@
               <label for="password">{{ $t('common.password') }} <span class="required">*</span></label>
               <div class="input-with-icon">
                 <IconLock class="input-icon" />
-                <input
+                <LiquidInput
                   :type="showPassword ? 'text' : 'password'"
                   id="password"
                   v-model="formData.password"
-                  class="form-control"
+                  class-name="auth-glass-field"
                   :placeholder="$t('auth.passwordPlaceholder')"
                   required
                 />
@@ -77,30 +74,23 @@
 
             <div class="form-options">
               <div class="remember-me">
-                <label class="checkbox-container">
-                  <input type="checkbox" v-model="formData.rememberMe" />
-                  <span class="checkmark"></span>
-                  <span class="checkbox-label">{{ $t('common.rememberMe') }}</span>
-                </label>
+                <div class="auth-remember">
+                  <LiquidSwitch v-model="formData.rememberMe" :aria-label="$t('common.rememberMe')" />
+                  <span aria-hidden="true">{{ $t('common.rememberMe') }}</span>
+                </div>
               </div>
               <router-link to="/forgot-password" class="forgot-password">
                 {{ $t('common.forgotPassword') }}
               </router-link>
             </div>
 
-            <button
+            <LiquidButton
+              class="auth-submit"
               type="submit"
-              class="btn btn-primary btn-block"
+              variant="filled"
+              :label="$t(loading ? 'common.loading' : 'common.login')"
               :disabled="loading"
-            >
-              <span v-if="loading" class="loading-wrapper">
-                <span>{{ $t('common.loading') }}</span>
-              </span>
-              <span v-else>
-                {{ $t('common.login') }}
-                <IconArrowRight class="icon-right" />
-              </span>
-            </button>
+            />
           </form>
 
           <div class="auth-footer">
@@ -120,7 +110,7 @@
               {{ $t('auth.createAccount') }}
             </router-link>
           </div>
-        </div>
+        </LiquidSurface>
       </div>
     </div>
 
@@ -142,16 +132,18 @@
 </template>
 
 <script>
+import LiquidSurface from '@/components/liquid/LiquidSurface.vue';
+import LiquidSwitch from '@/components/liquid/LiquidSwitch.vue';
+import LiquidButton from '@/components/liquid/LiquidButton.vue';
+import LiquidInput from '@/components/liquid/LiquidInput.vue';
 import { ref, reactive, onMounted, onBeforeUnmount, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useToast } from '@/composables/useToast';
 import BrandLogo from '@/components/common/BrandLogo.vue';
-import ThemeToggle from '@/components/common/ThemeToggle.vue';
-import LanguageSelector from '@/components/common/LanguageSelector.vue';
+import AuthPreferences from '@/components/auth/AuthPreferences.vue';
 import IconMail from '@/components/icons/IconMail.vue';
 import IconLock from '@/components/icons/IconLock.vue';
-import IconArrowRight from '@/components/icons/IconArrowRight.vue';
 import IconEye from '@/components/icons/IconEye.vue';
 import IconEyeOff from '@/components/icons/IconEyeOff.vue';
 import { login, checkLoginStatus, getWebsiteConfig } from '@/api/auth';
@@ -168,12 +160,14 @@ import ThirdPartyLogin from '../components/ThirdPartyLogin.vue';
 export default {
   name: 'LoginView',
   components: {
+    LiquidSurface,
+    LiquidSwitch,
+    LiquidButton,
+    LiquidInput,
     BrandLogo,
-    ThemeToggle,
-    LanguageSelector,
+    AuthPreferences,
     IconMail,
     IconLock,
-    IconArrowRight,
     IconEye,
     IconEyeOff,
     DomainAuthAlert,

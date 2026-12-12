@@ -39,39 +39,14 @@
 
         <!-- 搜索框 -->
 
-        <div class="search-wrapper">
-
-          <div class="search-input-wrapper">
-
-            <IconSearch class="search-icon" :size="20" />
-
-            <input 
-
-              type="text" 
-
-              v-model="searchQuery" 
-
-              :placeholder="$t('docs.searchPlaceholder')" 
-
-              class="search-input"
-
-              @input="handleSearch"
-
-            />
-
-            <button v-if="searchQuery" @click="clearSearch" class="clear-button">
-
-              <IconX :size="18" />
-
-            </button>
-
-          </div>
-
-        </div>
-
+        <LiquidInput
+          v-model="searchQuery"
+          class-name="docs-search"
+          type="search"
+          :placeholder="$t('docs.searchPlaceholder')"
+          :aria-label="$t('docs.searchPlaceholder')"
+        />
       </div>
-
-
 
       <!-- 加载状态 -->
 
@@ -186,6 +161,7 @@
 
 
 <script setup name="DocsPage">
+import LiquidInput from '@/components/liquid/LiquidInput.vue';
 
 import { ref, computed, onMounted, inject, watch } from 'vue';
 
@@ -196,10 +172,6 @@ import { useRouter } from 'vue-router';
 import LoadingSpinner from '@/components/common/LoadingSpinner.vue';
 
 import { 
-
-  IconSearch, 
-
-  IconX,
 
   IconChevronRight,
 
@@ -331,12 +303,6 @@ const formatDate = (timestamp) => {
     day: 'numeric'
 
   });
-
-};
-
-
-
-const handleSearch = () => {
 
 };
 
@@ -571,132 +537,6 @@ onMounted(() => {
     -webkit-text-fill-color: transparent;
 
     display: inline-block;
-
-  }
-
-}
-
-
-
-.search-wrapper {
-
-  margin-bottom: 1.5rem;
-
-}
-
-
-
-.search-input-wrapper {
-
-  position: relative;
-
-  display: flex;
-
-  align-items: center;
-
-  width: 100%;
-
-  
-
-  .search-icon {
-
-    position: absolute;
-
-    left: 1rem;
-
-    color: var(--text-muted);
-
-    transition: color 0.3s ease;
-
-  }
-
-  
-
-  .search-input {
-
-    width: 100%;
-
-    padding: 0.85rem 2.5rem;
-
-    border-radius: 12px;
-
-    border: 1px solid var(--border-color);
-
-    background-color: var(--input-bg);
-
-    color: var(--text-color);
-
-    font-size: 1rem;
-
-    transition: all 0.3s ease;
-
-    
-
-    &:focus {
-
-      outline: none;
-
-      border-color: var(--theme-color);
-
-      box-shadow: 0 0 0 2px rgba(var(--theme-color-rgb), 0.2);
-
-      
-
-      & + .search-icon {
-
-        color: var(--theme-color);
-
-      }
-
-    }
-
-    
-
-    &::placeholder {
-
-      color: var(--text-muted);
-
-    }
-
-  }
-
-  
-
-  .clear-button {
-
-    position: absolute;
-
-    right: 0.75rem;
-
-    background: none;
-
-    border: none;
-
-    color: var(--text-muted);
-
-    cursor: pointer;
-
-    padding: 0.25rem;
-
-    display: flex;
-
-    align-items: center;
-
-    justify-content: center;
-
-    border-radius: 50%;
-
-    transition: all 0.3s ease;
-
-    
-
-    &:hover {
-
-      background-color: rgba(var(--theme-color-rgb), 0.1);
-
-      color: var(--theme-color);
-
-    }
 
   }
 

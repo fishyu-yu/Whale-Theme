@@ -267,13 +267,13 @@
 
               <div class="setting-toggle">
 
-                <label class="switch" :class="{ 'disabled': updatingSettings }">
-
-                  <input type="checkbox" v-model="remindExpire" @change="updateRemindSettings('expire')" :disabled="updatingSettings" />
-
-                  <span class="slider round" :class="{ 'loading': updatingExpire }"></span>
-
-                </label>
+                <LiquidSwitch
+                  v-model="remindExpire"
+                  :aria-label="$t('profile.expireRemind')"
+                  :aria-busy="updatingExpire"
+                  :disabled="updatingSettings"
+                  @change="updateRemindSettings('expire')"
+                />
 
               </div>
 
@@ -291,13 +291,13 @@
 
               <div class="setting-toggle">
 
-                <label class="switch" :class="{ 'disabled': updatingSettings }">
-
-                  <input type="checkbox" v-model="remindTraffic" @change="updateRemindSettings('traffic')" :disabled="updatingSettings" />
-
-                  <span class="slider round" :class="{ 'loading': updatingTraffic }"></span>
-
-                </label>
+                <LiquidSwitch
+                  v-model="remindTraffic"
+                  :aria-label="$t('profile.trafficRemind')"
+                  :aria-busy="updatingTraffic"
+                  :disabled="updatingSettings"
+                  @change="updateRemindSettings('traffic')"
+                />
 
               </div>
 
@@ -870,6 +870,7 @@
 
 
 <script setup name="UserProfile">
+import LiquidSwitch from '@/components/liquid/LiquidSwitch.vue';
 
 import {ref, computed, onMounted, watch, reactive} from 'vue';
 

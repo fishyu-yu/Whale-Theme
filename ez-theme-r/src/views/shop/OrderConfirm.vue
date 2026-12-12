@@ -160,15 +160,18 @@
 
               <!-- 周期卡片 -->
 
-              <div class="period-cards" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 15px; width: 100%;">
+              <LiquidList class="period-cards" :selected="selectedPriceType" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 15px; width: 100%;">
 
-                <div
+                <button
 
                   v-for="(price, type) in availablePrices"
 
                   :key="type"
 
                   class="period-card"
+                  type="button"
+                  :data-liquid-option="type"
+                  :aria-pressed="selectedPriceType === type"
 
                   :class="{ 'active': selectedPriceType === type }"
 
@@ -176,23 +179,23 @@
 
                 >
 
-                  <div class="period-card-inner">
+                  <span class="period-card-inner">
 
-                    <div class="period-type">{{ $t(`shop.plan.price_options.${getPriceTypeKey(type)}`) }}</div>
+                    <span class="period-type">{{ $t(`shop.plan.price_options.${getPriceTypeKey(type)}`) }}</span>
 
-                    <div class="period-price">
+                    <span class="period-price">
 
                       <span class="currency">{{ currencySymbol }}</span>
 
                       <span class="amount">{{ (price / 100).toFixed(2) }}</span>
 
-                    </div>
+                    </span>
 
-                  </div>
+                  </span>
 
-                </div>
+                </button>
 
-              </div>
+              </LiquidList>
 
             </div>
 
@@ -462,6 +465,7 @@
 
 
 <script>
+import LiquidList from '@/components/liquid/LiquidList.vue';
 
 import { ref, reactive, onMounted, computed, nextTick, watch } from 'vue';
 
@@ -504,6 +508,7 @@ export default {
   name: 'OrderConfirm',
 
   components: {
+    LiquidList,
 
     IconCheck,
 

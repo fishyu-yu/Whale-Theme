@@ -1,9 +1,6 @@
 <template>
   <div>
-    <!-- 静态布局容器，包含不需要过渡效果的菜单和按钮 -->
     <div v-if="isDemo" class="whale-demo-ribbon">本地预览 · 示例数据 <router-link to="/landing">首页</router-link><router-link to="/login">登录</router-link><router-link to="/dashboard">仪表盘</router-link><router-link to="/shop">套餐</router-link></div>
-    <PortalHeader v-if="$route.meta.requiresAuth" />
-
     <!-- 认证页面顶部工具栏，确保认证页面也有语言切换器 -->
     <div class="auth-toolbar" v-if="!$route.meta.requiresAuth && $route.path.includes('/auth')">
       <div class="top-toolbar">
@@ -24,7 +21,7 @@
         <keep-alive :include="cachedRoutes" :max="5">
           <component
             :is="Component"
-            :key="route.path"
+            :key="route.meta.requiresAuth ? 'portal-layout' : route.path"
             :is-active="true"
           />
         </keep-alive>
@@ -70,7 +67,6 @@ import { checkAuthAndReloadMessages } from '@/utils/authUtils';
 import { checkUserLoginStatus } from '@/api/auth';
 import { handleRedirectPath } from '@/utils/redirectHandler';
 import { createDriver, shouldShowTour, announcementSteps, couponSteps, themeToggleSteps, languageSelectorSteps, mobileMoreSteps, helpDocumentSteps, mobileUserMenuSteps } from '@/utils/driver';
-import PortalHeader from '@/components/common/PortalHeader.vue';
 import Toast from '@/components/common/Toast.vue';
 import CouponModal from '@/components/common/CouponModal.vue';
 import IconDefinitions from '@/components/icons/IconDefinitions.vue';
@@ -101,7 +97,6 @@ NProgress.configure({
 export default {
   name: 'App',
   components: {
-    PortalHeader,
     Toast,
     CouponModal,
     IconDefinitions,

@@ -48,14 +48,16 @@
 
           <h2 class="card-title">{{ $t('trafficLog.trafficChart') }}</h2>
 
-          <div v-if="TRAFFICLOG_CONFIG.sumDailyTraffic" class="chart-toggle-buttons">
-            <button @click="toggleDataView(false)" :class="{ active: !showOriginalData }">
-              <span class="">{{ $t('trafficLog.deductedTraffic') }}</span>
-            </button>
-            <button @click="toggleDataView(true)" :class="{ active: showOriginalData }">
-              <span class="">{{ $t('trafficLog.actualTraffic') }}</span>
-            </button>
-          </div>
+          <LiquidChoice
+            v-if="TRAFFICLOG_CONFIG.sumDailyTraffic"
+            :options="[
+              { value: 'deducted', label: $t('trafficLog.deductedTraffic') },
+              { value: 'actual', label: $t('trafficLog.actualTraffic') },
+            ]"
+            :model-value="showOriginalData ? 'actual' : 'deducted'"
+            :aria-label="$t('trafficLog.trafficChart')"
+            @update:model-value="toggleDataView($event === 'actual')"
+          />
         </div>
 
         <div class="card-body">
@@ -223,6 +225,7 @@
 
 
 <script setup>
+import LiquidChoice from '@/components/liquid/LiquidChoice.vue';
 
 import { ref, onMounted, onUnmounted, watch, nextTick } from 'vue';
 

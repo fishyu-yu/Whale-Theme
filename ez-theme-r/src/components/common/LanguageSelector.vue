@@ -32,6 +32,12 @@
 
       id="language-selector"
 
+      ref="trigger"
+
+      type="button"
+
+      :aria-expanded="isOpen"
+
       @click="toggleDropdown"
 
       :title="$t('common.language')"
@@ -54,15 +60,22 @@
 
     <transition name="fade">
 
-      <div class="language-dropdown" v-if="isOpen" ref="dropdown">
+      <div class="language-dropdown" v-if="isOpen" ref="dropdown" @keydown.esc.stop="closeFromKeyboard">
 
-        <div
+        <LiquidList :selected="currentLanguage">
+        <button
 
           v-for="lang in languages"
 
           :key="lang.code"
 
           class="language-item"
+
+          type="button"
+
+          :data-liquid-option="lang.code"
+
+          :aria-pressed="currentLanguage === lang.code"
 
           :class="{ 'active': currentLanguage === lang.code }"
 
@@ -74,7 +87,8 @@
 
           <span class="lang-name">{{ lang.name }}</span>
 
-        </div>
+        </button>
+        </LiquidList>
 
       </div>
 
@@ -93,6 +107,7 @@ import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import { setLanguage } from '@/i18n';
+import LiquidList from '@/components/liquid/LiquidList.vue';
 
 
 import vnFlag from '@/assets/i18N/VN.svg';
@@ -116,6 +131,7 @@ import irFlag from '@/assets/i18N/IR.svg';
 export default {
 
   name: 'LanguageSelector',
+  components: { LiquidList },
 
   setup() {
 
@@ -124,6 +140,12 @@ export default {
     const isOpen = ref(false);
 
     const dropdown = ref(null);
+    const trigger = ref(null);
+
+    function closeFromKeyboard() {
+      isOpen.value = false;
+      trigger.value?.focus();
+    }
 
 
 
@@ -314,6 +336,8 @@ export default {
 
 
     return {
+      trigger,
+      closeFromKeyboard,
 
       isOpen,
 

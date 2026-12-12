@@ -1,0 +1,187 @@
+.whale-dashboard { --whale-gutter: clamp(16px, 2.6vw, 32px); }
+.whale-page-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 25px;
+}
+.whale-page-heading h1 { font-size: clamp(30px, 4.3vw, 42px); font-weight: 750; letter-spacing: -.02em; line-height: 1.15; }
+.whale-page-heading p { margin-top: 7px; overflow-wrap: anywhere; }
+.whale-page-heading p, .whale-muted, .whale-footer { color: var(--secondary-text-color); }
+.whale-dashboard h2 { font-size: 16px; font-weight: 700; letter-spacing: -.02em; line-height: 1.4; }
+.whale-dashboard-grid { display: grid; grid-template-columns: minmax(0, 1.16fr) minmax(0, .84fr); gap: 16px; }
+.whale-card {
+  min-width: 0;
+  padding: var(--whale-gutter);
+  border: 1px solid var(--border-color);
+  border-radius: var(--whale-radius);
+  background: var(--card-background);
+  box-shadow: var(--whale-glass-shadow);
+}
+.whale-card--glass { padding: 0; border: 0; background: none; box-shadow: none; }
+.whale-card--glass > .liquid-surface__content { padding: var(--whale-gutter); height: 100%; }
+.whale-card-top { display: flex; justify-content: space-between; align-items: start; gap: 14px; }
+.whale-card-top p { margin-top: 4px; color: var(--secondary-text-color); font-size: 14px; overflow-wrap: anywhere; }
+.whale-status {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: var(--whale-pill);
+  background: var(--whale-tint);
+  color: var(--whale-link);
+  font-size: 12px;
+  font-weight: 650;
+}
+.whale-status i { width: 6px; height: 6px; border: 3px solid currentColor; border-radius: 50%; }
+.whale-status.pending { color: var(--text-color); background: var(--background-color); }
+.whale-status.expired { color: #803f0d; background: #fff1d4; }
+.dark-theme .whale-status.expired { color: #ffdbac; background: #4d3726; }
+.whale-usage-head {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+  margin: 22px 0 11px;
+}
+.whale-usage-head span, .whale-totals dt, .whale-details dt { color: var(--secondary-text-color); font-size: 13px; }
+.whale-usage-head strong {
+  display: block;
+  font-size: clamp(34px, 4.6vw, 48px);
+  font-weight: 670;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.03em;
+  line-height: 1.03;
+  overflow-wrap: anywhere;
+}
+.whale-progress { display: block; width: 100%; height: 9px; background: var(--whale-tint); border: 0; border-radius: 9px; appearance: none; }
+.whale-progress::-webkit-meter-bar { height: 9px; background: var(--whale-tint); border: 0; border-radius: 9px; }
+.whale-progress::-webkit-meter-optimum-value { background: var(--whale-accent); border-radius: 9px; }
+.whale-progress::-moz-meter-bar { background: var(--whale-accent); border-radius: 9px; }
+.whale-totals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-block: 14px 18px; }
+.whale-totals dd, .whale-details dd { font-variant-numeric: tabular-nums; font-weight: 630; overflow-wrap: anywhere; }
+.whale-totals > div:last-child { text-align: end; }
+.whale-details > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 8px; border-top: 1px solid var(--border-color); font-size: 13px; }
+.whale-details dt { display: flex; align-items: center; gap: 8px; }
+.whale-details dt svg { flex: none; color: var(--whale-link); }
+.whale-details dd { text-align: end; }
+.whale-detail-link { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0 0; border-top: 1px solid var(--border-color); color: var(--whale-link); font-size: 14px; font-weight: 670; }
+.whale-detail-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.whale-action-card > .liquid-surface__content { display: flex; flex-direction: column; }
+.whale-import-action {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 11px;
+  margin-block: 16px 8px;
+  padding: 12px;
+  border-radius: var(--whale-inset-radius);
+  background: var(--whale-tint);
+  color: var(--text-color);
+  text-align: start;
+}
+.whale-import-action:hover:not(:disabled) { box-shadow: inset 0 0 0 1px var(--whale-link); }
+.whale-import-action strong, .whale-import-action small { display: block; }
+.whale-import-action small { color: var(--secondary-text-color); font-size: 12px; }
+.whale-action-icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--border-color); border-radius: 11px; color: var(--whale-link); background: var(--card-background); }
+.action-arrow { margin-inline-start: auto; flex-shrink: 0; color: var(--secondary-text-color); }
+.whale-action-list { display: grid; flex: 1; }
+.whale-action { display: flex; align-items: center; justify-content: start; gap: 11px; min-height: 43px; width: 100%; padding: 9px 0; border-bottom: 1px solid var(--border-color); font-size: 14px; }
+.whale-action:last-child { border-bottom: 0; }
+.whale-action > svg:first-child { flex-shrink: 0; color: var(--whale-link); }
+.whale-action strong { margin-inline-start: auto; text-align: end; font-size: 14px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.whale-action:hover > span, .whale-notice-row:hover > strong { text-decoration: underline; text-underline-offset: 3px; }
+
+.whale-notices { margin-top: 32px; }
+.whale-notices > h2 { margin-bottom: 12px; }
+.whale-banner {
+  display: flex;
+  align-items: end;
+  min-height: clamp(168px, 18vw, 234px);
+  padding: 16px;
+  border-radius: var(--whale-radius);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #171717;
+}
+.whale-banner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(75deg, rgb(0 0 0 / .75), transparent), url('../images/whale-immersive-hero.jpg') center 40% / cover no-repeat;
+  filter: grayscale(1);
+}
+.whale-banner-caption {
+  --liquid-fill: rgb(10 10 10 / .72);
+  --liquid-solid: #171717;
+  --text-color: #fafafa;
+  --card-background: #171717;
+  --whale-focus: #fafafa;
+  --whale-rim: rgb(255 255 255 / .12);
+  width: min(100%, 580px);
+  border-radius: var(--whale-inset-radius);
+}
+.whale-banner-caption > .liquid-surface__content { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 12px 14px; }
+.whale-banner-message { min-width: 0; overflow-wrap: anywhere; }
+.whale-banner-message strong { font-size: 16px; }
+.whale-banner-message p { color: #d6d3d1; font-size: 14px; }
+.whale-banner .whale-icon-button { --border-color: var(--whale-rim); }
+.whale-notice-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding-block: 10px; border-bottom: 1px solid var(--border-color); color: var(--text-color); text-align: start; }
+.whale-notice-row > svg:first-child { flex-shrink: 0; color: var(--whale-link); }
+.whale-notice-row strong { flex: 1; overflow-wrap: anywhere; }
+.whale-notice-row time { color: var(--secondary-text-color); font-size: 12px; white-space: nowrap; }
+.whale-footer { padding-top: 28px; font-size: 12px; }
+.whale-muted { margin-block: 8px; font-size: 14px; }
+.whale-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--whale-pill);
+  background: var(--card-background);
+  color: var(--text-color);
+  font-size: 14px;
+  font-weight: 660;
+}
+.whale-button:hover { border-color: var(--whale-focus); }
+.whale-button-primary { background: var(--whale-accent); color: var(--whale-accent-ink); border-color: var(--whale-accent); }
+.whale-error { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding: 15px 20px; border: 1px solid var(--border-color); background: var(--card-background); border-radius: var(--whale-inset-radius); }
+.whale-no-plan { display: grid; justify-items: center; gap: 13px; text-align: center; padding: 35px 12px; }
+.whale-no-plan > svg { color: var(--whale-link); }
+.whale-no-plan p { color: var(--secondary-text-color); }
+.whale-dialog-heading { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
+.whale-dialog-heading h2 { font-size: 23px; overflow-wrap: anywhere; }
+.whale-icon-button { display: grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border-color); background: var(--card-background); color: var(--text-color); }
+.whale-icon-button:hover { border-color: var(--whale-focus); }
+.whale-qr { display: grid; place-items: center; min-height: 170px; margin-block: 16px; }
+.whale-qr img { width: min(222px, 100%); height: auto; border-radius: 11px; }
+.whale-copy-row { display: flex; align-items: center; gap: 8px; }
+.whale-copy-row .whale-glass-field { flex: 1; }
+.whale-copy-row .liquid-action { flex: none; }
+.whale-private-note { display: flex; gap: 7px; align-items: center; margin-block: 12px 16px; color: var(--secondary-text-color); font-size: 12px; }
+.whale-private-note svg { flex-shrink: 0; }
+.whale-prose { margin-top: 16px; line-height: 1.8; overflow-wrap: anywhere; }
+.whale-prose p { margin-block: 10px; }
+.whale-prose a { color: var(--whale-link); text-decoration: underline; }
+.whale-skeleton { min-height: 365px; }
+.whale-skeleton i { display: block; height: 13px; border-radius: 9px; margin-bottom: 23px; background: var(--whale-tint); }
+.whale-skeleton i:first-child { width: 48%; }
+.whale-skeleton i:nth-child(2) { width: 70%; height: 45px; }
+
+@media (max-width: 720px) {
+  .whale-dashboard-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .whale-page-heading { align-items: start; }
+  .whale-banner { padding: 10px; }
+  .whale-skeleton { min-height: 210px; }
+}
+@media (max-width: 400px) { .whale-notice-row time { display: none; } }
+@media (forced-colors: active) { .whale-progress { appearance: auto; } }
