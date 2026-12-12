@@ -142,13 +142,12 @@
 
                 <h4>{{ $t('nodes.quickLink') }}</h4>
 
-                <LiquidList class="view-toggle" :selected="viewMode">
+                <div class="view-toggle">
 
                   <button 
 
                     class="toggle-btn" 
                     type="button"
-                    data-liquid-option="link"
                     :aria-pressed="viewMode === 'link'"
 
                     :class="{ active: viewMode === 'link' }" 
@@ -167,7 +166,6 @@
 
                     class="toggle-btn" 
                     type="button"
-                    data-liquid-option="qrcode"
                     :aria-pressed="viewMode === 'qrcode'"
 
                     :class="{ active: viewMode === 'qrcode' }" 
@@ -182,7 +180,7 @@
 
                   </button>
 
-                </LiquidList>
+                </div>
 
               </div>
 
@@ -267,7 +265,6 @@
 
 
 <script setup>
-import LiquidList from '@/components/liquid/LiquidList.vue';
 
 import { ref, computed, watchEffect } from 'vue';
 

@@ -11,21 +11,14 @@
       </div>
     </div>
 
-    <!-- 路由视图只对内容部分应用过渡效果 -->
     <router-view v-slot="{ Component, route }">
-      <transition
-        name="page-transition"
-        mode="out-in"
-        appear
-      >
-        <keep-alive :include="cachedRoutes" :max="5">
-          <component
-            :is="Component"
-            :key="route.meta.requiresAuth ? 'portal-layout' : route.path"
-            :is-active="true"
-          />
-        </keep-alive>
-      </transition>
+      <keep-alive :include="cachedRoutes" :max="5">
+        <component
+          :is="Component"
+          :key="route.meta.requiresAuth ? 'portal-layout' : route.path"
+          :is-active="true"
+        />
+      </keep-alive>
     </router-view>
 
     <!-- 全局Toast通知 - 放在最外层，确保不受页面切换影响 -->
@@ -348,11 +341,6 @@ export default {
 @use "@/assets/styles/base/scrollbar.scss" as *;
 
 
-.page-transitioning {
-  overflow: hidden;
-}
-
-
 .static-layout {
   position: fixed;
   width: 100%;
@@ -468,22 +456,8 @@ export default {
 }
 
 
-.page-transition-enter-active,
-.page-transition-leave-active {
-  transition: opacity 0.3s ease;
-}
-
-.page-transition-enter-from {
-  opacity: 0;
-}
-
-.page-transition-leave-to {
-  opacity: 0;
-}
-
-
 .language-transitioning .language-transition-item {
-  animation: language-fade 0.3s ease-out;
+  animation: language-fade 150ms linear;
 }
 
 @keyframes language-fade {
@@ -498,7 +472,7 @@ export default {
 
 .fade-enter-active,
 .fade-leave-active {
-  transition: opacity 0.3s ease;
+  transition: opacity 150ms linear;
 }
 
 .fade-enter-from,

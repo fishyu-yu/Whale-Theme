@@ -39,13 +39,13 @@
 
         <!-- 搜索框 -->
 
-        <LiquidInput
-          v-model="searchQuery"
-          class-name="docs-search"
-          type="search"
-          :placeholder="$t('docs.searchPlaceholder')"
-          :aria-label="$t('docs.searchPlaceholder')"
-        />
+        <div class="docs-search">
+          <input ref="searchField" v-model="searchQuery" class="whale-input" type="search"
+            :placeholder="$t('docs.searchPlaceholder')" :aria-label="$t('docs.searchPlaceholder')" />
+          <button v-if="searchQuery" type="button" :aria-label="$t('docs.clearSearch')" @click="clearSearch">
+            <IconX :size="18" aria-hidden="true" />
+          </button>
+        </div>
       </div>
 
       <!-- 加载状态 -->
@@ -161,7 +161,7 @@
 
 
 <script setup name="DocsPage">
-import LiquidInput from '@/components/liquid/LiquidInput.vue';
+import { IconX } from '@tabler/icons-vue';
 
 import { ref, computed, onMounted, inject, watch } from 'vue';
 
@@ -202,6 +202,7 @@ const error = ref('');
 
 const documents = ref({});
 
+const searchField = ref(null);
 const searchQuery = ref('');
 
 
@@ -311,6 +312,7 @@ const formatDate = (timestamp) => {
 const clearSearch = () => {
 
   searchQuery.value = '';
+  searchField.value?.focus();
 
 };
 

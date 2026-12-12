@@ -1,0 +1,72 @@
+@media (prefers-reduced-motion: reduce) {
+  :is(.ocean-nav, .portal-quick) a[aria-current] { text-decoration: underline; text-underline-offset: 5px; }
+}
+
+// Only animate the incoming view. The previous route never delays navigation.
+@keyframes whale-enter {
+  from { opacity: .65; }
+  to { opacity: 1; }
+}
+@keyframes whale-open {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body#whale-portal {
+    --whale-feedback: 120ms linear;
+    --whale-enter: 150ms linear;
+    --whale-out: cubic-bezier(.22, 1, .36, 1);
+  }
+
+  .main-board .view-wrapper, .auth-form-container, .auth-card {
+    animation: whale-enter var(--whale-enter);
+  }
+  .theme-menu, .portal-menu, .whale-dialog[open] {
+    animation: whale-open 160ms var(--whale-out);
+  }
+  .whale-dialog[open]::backdrop { animation: whale-enter var(--whale-feedback); }
+
+  body#whale-portal :is(
+    .whale-button, .whale-icon-button, .whale-switch, .option-group span,
+    .theme-toggle, .theme-option, .portal-menu-button, .portal-tab-bar a,
+    .portal-menu a, .ocean-header-actions a, .period-card, .period-tag,
+    .payment-method-item, .withdraw-method, .send-code-btn
+  ) {
+    transition: background-color var(--whale-feedback), border-color var(--whale-feedback),
+      color var(--whale-feedback), opacity 100ms linear;
+  }
+  .whale-switch::before { transition: transform var(--whale-feedback); }
+  .whale-button:active:not(:disabled) { opacity: .75; }
+
+  // Draw the navigation line without changing the size or position of the link.
+  :is(.ocean-nav, .portal-quick) a {
+    position: relative;
+    transition: color var(--whale-feedback);
+  }
+  :is(.ocean-nav, .portal-quick) a::after {
+    content: '';
+    position: absolute;
+    inset-inline: 14%;
+    bottom: 4px;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--whale-enter);
+  }
+  :is(.ocean-nav, .portal-quick) a:is([aria-current], :focus-visible)::after {
+    transform: scaleX(1);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    :is(.ocean-nav, .portal-quick) a:hover::after { transform: scaleX(1); }
+    .ocean-hero-cta svg, .whale-action .action-arrow {
+      transition: transform var(--whale-feedback);
+    }
+    .ocean-hero-cta .whale-button-primary:hover svg, .whale-action:hover .action-arrow {
+      transform: translateX(3px);
+    }
+    .ocean-hero-cta a:not(.whale-button-primary):hover svg { transform: translateY(3px); }
+  }
+}

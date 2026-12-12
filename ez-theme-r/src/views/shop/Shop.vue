@@ -98,7 +98,7 @@
 
 
 
-      <LiquidChoice
+      <OptionGroup
         v-model="selectedFilter"
         class="plan-filters"
         :options="filters"
@@ -159,13 +159,13 @@
 
         <!-- 套餐卡片 修改内容 -->
 
-        <LiquidSurface as="article" class="plan-card" v-else v-for="plan in filteredPlans" :key="plan.id" :intensity="3">
+        <article class="plan-card" v-else v-for="plan in filteredPlans" :key="plan.id">
 
           <div class="card-header">
 
             <h2 class="card-title">{{ plan.name }}</h2>
 
-            <div class="card-badge glassmorphism stock-plenty" v-if="plan.capacity_limit >= SHOP_CONFIG.lowStockThreshold || plan.capacity_limit === null">
+            <div class="card-badge stock-plenty" v-if="plan.capacity_limit >= SHOP_CONFIG.lowStockThreshold || plan.capacity_limit === null">
 
               <IconBox :size="16" class="badge-icon" />
 
@@ -173,7 +173,7 @@
 
             </div>
 
-            <div class="card-badge glassmorphism stock-warning" v-else-if="plan.capacity_limit > 0 && plan.capacity_limit < SHOP_CONFIG.lowStockThreshold">
+            <div class="card-badge stock-warning" v-else-if="plan.capacity_limit > 0 && plan.capacity_limit < SHOP_CONFIG.lowStockThreshold">
 
               <IconBox :size="16" class="badge-icon" />
 
@@ -181,7 +181,7 @@
 
             </div>
 
-            <div class="card-badge glassmorphism stock-danger" v-if="plan.capacity_limit === 0">
+            <div class="card-badge stock-danger" v-if="plan.capacity_limit === 0">
 
               <IconBox :size="16" class="badge-icon" />
 
@@ -213,7 +213,7 @@
 
               <div class="supported-periods" v-if="!SHOP_CONFIG.hidePeriodTabs">
 
-                <LiquidList class="period-labels" :selected="getDisplayPriceType(plan)">
+                <div class="period-labels">
 
                   <button
 
@@ -223,7 +223,6 @@
 
                     class="period-tag"
                     type="button"
-                    :data-liquid-option="type"
                     :disabled="price === null"
                     :aria-pressed="getDisplayPriceType(plan) === type"
 
@@ -247,7 +246,7 @@
 
                   </button>
 
-                </LiquidList>
+                </div>
 
               </div>
 
@@ -315,18 +314,9 @@
 
 
 
-            <LiquidButton
-              class="plan-purchase"
-              variant="filled"
-              :icon="PurchaseIcon"
-              :label="$t(plan.capacity_limit === 0 ? 'shop.plan.sold_out_btn' : 'shop.plan.purchase')"
-              :disabled="plan.capacity_limit === 0"
-              @activate="purchasePlan(plan)"
-            >
-              <template #fallback-icon><IconShoppingCart :size="19" aria-hidden="true" /></template>
-            </LiquidButton>
+            <button class="whale-button whale-button-primary plan-purchase" type="button" :disabled="plan.capacity_limit === 0" @click="purchasePlan(plan)"><IconShoppingCart :size="19" aria-hidden="true" />{{ $t(plan.capacity_limit === 0 ? 'shop.plan.sold_out_btn' : 'shop.plan.purchase') }}</button>
           </div>
-        </LiquidSurface>
+        </article>
 
       </div>
 
@@ -373,11 +363,7 @@
 
 
 <script>
-import LiquidList from '@/components/liquid/LiquidList.vue';
-import LiquidSurface from '@/components/liquid/LiquidSurface.vue';
-import LiquidChoice from '@/components/liquid/LiquidChoice.vue';
-import LiquidButton from '@/components/liquid/LiquidButton.vue';
-import PurchaseIcon from '@tabler/icons-react/icons/IconShoppingCart';
+import OptionGroup from '@/components/common/OptionGroup.vue';
 
 import { ref, reactive, onMounted, computed, watch, nextTick } from 'vue';
 
@@ -428,10 +414,7 @@ export default {
   name: 'ShopView',
 
   components: {
-    LiquidList,
-    LiquidButton,
-    LiquidChoice,
-    LiquidSurface,
+    OptionGroup,
 
     IconRocket,
 
@@ -1215,7 +1198,6 @@ export default {
       parseJsonContent,
 
       purchasePlan,
-      PurchaseIcon,
 
       filters,
 
@@ -1371,55 +1353,6 @@ export default {
 
 
 
-        &.glassmorphism {
-
-          backdrop-filter: blur(8px);
-
-          -webkit-backdrop-filter: blur(8px);
-
-          border: 1px solid rgba(255, 255, 255, 0.1);
-
-          will-change: backdrop-filter, background-color, color;
-
-          transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
-
-
-
-          &.stock-plenty {
-
-            background-color: rgba(76, 175, 80, 0.2);
-
-            border-color: rgba(76, 175, 80, 0.1);
-
-            color: #4caf50;
-
-          }
-
-
-
-          &.stock-warning {
-
-            background-color: rgba(255, 152, 0, 0.2);
-
-            border-color: rgba(255, 152, 0, 0.1);
-
-            color: #ff9800;
-
-          }
-
-
-
-          &.stock-danger {
-
-            background-color: rgba(244, 67, 54, 0.2);
-
-            border-color: rgba(244, 67, 54, 0.1);
-
-            color: #f44336;
-
-          }
-
-        }
 
 
 
@@ -1853,55 +1786,6 @@ export default {
 
 
 
-          &.glassmorphism {
-
-            backdrop-filter: blur(8px);
-
-            -webkit-backdrop-filter: blur(8px);
-
-            border: 1px solid rgba(255, 255, 255, 0.1);
-
-            will-change: backdrop-filter, background-color, color;
-
-            transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
-
-
-
-            &.stock-plenty {
-
-              background-color: rgba(76, 175, 80, 0.2);
-
-              border-color: rgba(76, 175, 80, 0.1);
-
-              color: #4caf50;
-
-            }
-
-
-
-            &.stock-warning {
-
-              background-color: rgba(255, 152, 0, 0.2);
-
-              border-color: rgba(255, 152, 0, 0.1);
-
-              color: #ff9800;
-
-            }
-
-
-
-            &.stock-danger {
-
-              background-color: rgba(244, 67, 54, 0.2);
-
-              border-color: rgba(244, 67, 54, 0.1);
-
-              color: #f44336;
-
-            }
-
-          }
 
 
 
@@ -2329,19 +2213,6 @@ export default {
 
 
 
-    &.glassmorphism {
-
-      background-color: rgba(var(--theme-color-rgb), 0.85);
-
-      backdrop-filter: blur(8px);
-
-      -webkit-backdrop-filter: blur(8px);
-
-      border: 1px solid rgba(var(--theme-color-rgb), 0.3);
-
-      box-shadow: 0 8px 20px rgba(var(--theme-color-rgb), 0.25);
-
-    }
 
 
 
@@ -2429,31 +2300,6 @@ export default {
 
 
 
-    .card-badge.glassmorphism {
-
-      &.stock-plenty {
-
-        background-color: rgba(76, 175, 80, 0.1);
-
-      }
-
-
-
-      &.stock-warning {
-
-        background-color: rgba(255, 152, 0, 0.1);
-
-      }
-
-
-
-      &.stock-danger {
-
-        background-color: rgba(244, 67, 54, 0.1);
-
-      }
-
-    }
 
   }
 

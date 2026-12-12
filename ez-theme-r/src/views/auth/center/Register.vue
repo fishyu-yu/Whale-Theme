@@ -42,7 +42,7 @@
     </div>
 
 
-    <LiquidSurface class="auth-card" v-else>
+    <div class="auth-card" v-else>
 
       <div class="auth-header">
 
@@ -116,10 +116,9 @@
 
 
               <div class="suffix-dropdown" v-if="showSuffixDropdown">
-                <LiquidList :selected="selectedSuffix">
+                <div>
                   <button
                     type="button"
-                    :data-liquid-option="suffix"
                     :aria-pressed="suffix === selectedSuffix"
                     v-for="suffix in config.email_whitelist_suffix"
                     :key="suffix"
@@ -127,7 +126,7 @@
                     :class="{ active: suffix === selectedSuffix }"
                     @click.stop="selectSuffix(suffix)"
                   >{{ suffix }}</button>
-                </LiquidList>
+                </div>
               </div>
 
             </div>
@@ -141,23 +140,7 @@
 
             <IconMail class="input-icon" />
 
-            <LiquidInput
-
-              type="email"
-
-              id="email"
-
-              class-name="auth-glass-field"
-
-              v-model="formData.email"
-
-              :placeholder="$t('auth.emailPlaceholder')"
-
-              :disabled="codeSent"
-
-              required
-
-            />
+            <input type="email" id="email" class="whale-input" v-model="formData.email" :placeholder="$t('auth.emailPlaceholder')" :disabled="codeSent" required />
 
           </div>
 
@@ -178,21 +161,7 @@
 
               <IconCode class="input-icon" />
 
-              <LiquidInput
-
-                type="text"
-
-                id="verificationCode"
-
-                class-name="auth-glass-field"
-
-                v-model="formData.verificationCode"
-
-                :placeholder="$t('auth.codePlaceholder')"
-
-                required
-
-              />
+              <input type="text" id="verificationCode" class="whale-input" v-model="formData.verificationCode" :placeholder="$t('auth.codePlaceholder')" required />
 
             </div>
 
@@ -231,21 +200,7 @@
 
             <IconLock class="input-icon" />
 
-            <LiquidInput
-
-              :type="showPassword ? 'text' : 'password'"
-
-              id="password"
-
-              class-name="auth-glass-field"
-
-              v-model="formData.password"
-
-              :placeholder="$t('auth.passwordPlaceholder')"
-
-              required
-
-            />
+            <input :type="showPassword ? 'text' : 'password'" id="password" class="whale-input" v-model="formData.password" :placeholder="$t('auth.passwordPlaceholder')" required />
 
             <div class="password-toggle" @click="showPassword = !showPassword">
 
@@ -270,21 +225,7 @@
 
             <IconLock class="input-icon" />
 
-            <LiquidInput
-
-              :type="showConfirmPassword ? 'text' : 'password'"
-
-              id="confirmPassword"
-
-              class-name="auth-glass-field"
-
-              v-model="formData.confirmPassword"
-
-              :placeholder="$t('auth.confirmPasswordPlaceholder')"
-
-              required
-
-            />
+            <input :type="showConfirmPassword ? 'text' : 'password'" id="confirmPassword" class="whale-input" v-model="formData.confirmPassword" :placeholder="$t('auth.confirmPasswordPlaceholder')" required />
 
             <div class="password-toggle" @click="showConfirmPassword = !showConfirmPassword">
 
@@ -319,25 +260,7 @@
 
             <IconTicket class="input-icon" />
 
-            <LiquidInput
-
-              type="text"
-
-              id="inviteCode"
-
-              class-name="auth-glass-field"
-
-              v-model="formData.inviteCode"
-
-              :placeholder="$t('auth.inviteCodePlaceholder')"
-
-              :required="config.is_invite_force === 1"
-
-              :disabled="inviteCodeFromUrl"
-
-              :readonly="inviteCodeFromUrl"
-
-            />
+            <input type="text" id="inviteCode" class="whale-input" v-model="formData.inviteCode" :placeholder="$t('auth.inviteCodePlaceholder')" :required="config.is_invite_force === 1" :disabled="inviteCodeFromUrl" :readonly="inviteCodeFromUrl" />
 
           </div>
 
@@ -376,13 +299,7 @@
 
         <div class="form-group">
 
-          <LiquidButton
-            class="auth-submit"
-            type="submit"
-            variant="filled"
-            :label="$t(loading ? 'common.loading' : 'auth.createAccount')"
-            :disabled="loading || !formData.agreeTerms || !configLoaded"
-          />
+          <button class="whale-button whale-button-primary auth-submit" type="submit" :disabled="loading || !formData.agreeTerms || !configLoaded">{{ $t(loading ? 'common.loading' : 'auth.createAccount') }}</button>
 
         </div>
 
@@ -414,7 +331,7 @@
 
       </div>
 
-    </LiquidSurface>
+    </div>
 
 
     <!-- 验证码弹窗 -->
@@ -444,10 +361,6 @@
 
 
 <script>
-import LiquidList from '@/components/liquid/LiquidList.vue';
-import LiquidSurface from '@/components/liquid/LiquidSurface.vue';
-import LiquidButton from '@/components/liquid/LiquidButton.vue';
-import LiquidInput from '@/components/liquid/LiquidInput.vue';
 
 import { reactive, ref, onMounted, onBeforeUnmount, computed } from 'vue';
 import { useCaptcha } from '@/composables/useCaptcha';
@@ -503,10 +416,6 @@ export default {
   name: 'RegisterView',
 
   components: {
-    LiquidList,
-    LiquidSurface,
-    LiquidButton,
-    LiquidInput,
 
     ThemeToggle,
 

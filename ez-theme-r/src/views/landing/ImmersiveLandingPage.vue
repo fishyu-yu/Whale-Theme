@@ -3,20 +3,22 @@
     <ParticleField />
     <a class="whale-skip" href="#main" @click.prevent="scrollTo('main')">跳到主要内容</a>
     <header class="ocean-header">
-      <LiquidSurface class="ocean-dock" :intensity="5">
+      <div class="ocean-dock">
         <router-link class="ocean-brand" to="/landing" :aria-label="`${SITE_CONFIG.siteName} 首页`">
           <BrandLogo :src="SITE_CONFIG.logoUrl" />
           <span>{{ SITE_CONFIG.siteName }}</span>
         </router-link>
         <nav class="ocean-nav" aria-label="首页导航">
-          <a v-for="section in sections" :key="section.id" :href="sectionHref(section.id)" @click="navigateSection($event, section.id)">{{ section.label }}</a>
+          <a v-for="section in sections" :key="section.id" :href="sectionHref(section.id)"
+            :aria-current="route.hash === '#' + section.id ? 'location' : undefined"
+            @click="navigateSection($event, section.id)">{{ section.label }}</a>
         </nav>
         <div class="ocean-header-actions">
           <ThemeToggle />
           <router-link class="ocean-login" :to="accountPath">{{ signedIn ? '控制台' : '登录' }}</router-link>
           <router-link v-if="!signedIn" class="ocean-header-start" to="/register">注册 <IconArrowUpRight :size="15" aria-hidden="true" /></router-link>
         </div>
-      </LiquidSurface>
+      </div>
     </header>
 
     <main id="main" tabindex="-1">
@@ -27,13 +29,12 @@
           <SplitHeadline id="ocean-title" />
           <p class="ocean-hero-copy">选好套餐，导入订阅，就能开始连接。<br />用量、续费与设备，在同一个控制台管理。</p>
           <div class="ocean-hero-cta">
-            <LiquidButton primary :label="signedIn ? '进入控制台' : '创建账户'" :icon="ArrowRight"
-              :href="router.resolve(startPath).href" @activate="navigateTo($event, startPath)">
-              <template #fallback-icon><IconArrowRight :size="19" aria-hidden="true" /></template>
-            </LiquidButton>
-            <LiquidButton variant="clear" label="查看套餐" :icon="ArrowDown" :href="sectionHref('plans')" @activate="navigateSection($event, 'plans')">
-              <template #fallback-icon><IconArrowDown :size="19" aria-hidden="true" /></template>
-            </LiquidButton>
+            <router-link class="whale-button whale-button-primary" :to="startPath">
+              {{ signedIn ? '进入控制台' : '创建账户' }}<IconArrowRight :size="19" aria-hidden="true" />
+            </router-link>
+            <a class="whale-button" :href="sectionHref('plans')" @click="navigateSection($event, 'plans')">
+              查看套餐<IconArrowDown :size="19" aria-hidden="true" />
+            </a>
           </div>
           <p class="ocean-platforms">适用 Windows、macOS、iOS 与 Android 客户端</p>
         </div>
@@ -67,12 +68,12 @@
             <span>目前暂无公开在售套餐。</span><router-link :to="planPath">{{ signedIn ? '查看套餐页' : '注册后查看' }}</router-link>
           </div>
           <div v-else class="ocean-plan-grid">
-            <LiquidSurface as="article" v-for="plan in plans" :key="plan.id" class="ocean-plan-card" :intensity="3">
+            <article v-for="plan in plans" :key="plan.id" class="ocean-plan-card">
               <h3>{{ plan.name }}</h3>
               <div class="ocean-plan-price"><span>{{ currencySymbol }}</span><strong>{{ plan.price }}</strong><small>/ {{ plan.period }}</small></div>
               <div class="ocean-plan-facts"><span><IconDatabase :size="18" aria-hidden="true" />{{ plan.traffic }} 流量</span><span><IconDevices :size="18" aria-hidden="true" />{{ plan.devices }}</span></div>
               <router-link class="ocean-plan-link" :to="planPath">{{ signedIn ? '查看并购买' : '注册后选择' }} <IconArrowUpRight :size="17" aria-hidden="true" /></router-link>
-            </LiquidSurface>
+            </article>
           </div>
           <p class="ocean-price-note">实际可购周期、价格与限制以套餐页和订单确认页为准。</p>
         </div>
@@ -99,7 +100,7 @@
       <section class="ocean-final" aria-labelledby="final-title">
         <div class="ocean-shell ocean-final-inner">
           <div><h2 id="final-title">下一程，从这里开始。</h2><p>准备好连接了吗？</p></div>
-          <LiquidButton primary :label="signedIn ? '进入控制台' : '创建账户'" :href="router.resolve(startPath).href" @activate="navigateTo($event, startPath)" />
+          <router-link class="whale-button whale-button-primary" :to="startPath">{{ signedIn ? '进入控制台' : '创建账户' }}</router-link>
         </div>
       </section>
     </main>
@@ -111,21 +112,18 @@
 import { ref, onMounted, onBeforeUnmount, watch, nextTick } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { IconArrowUpRight, IconArrowRight, IconArrowDown, IconDatabase, IconDevices, IconPlus, IconLifebuoy } from '@tabler/icons-vue';
-import ArrowRight from '@tabler/icons-react/icons/IconArrowRight';
-import ArrowDown from '@tabler/icons-react/icons/IconArrowDown';
 import ParticleField from './ParticleField.vue';
 import OceanCurrents from './OceanCurrents.vue';
 import SplitHeadline from './SplitHeadline.vue';
 import FeatureGlyph from './FeatureGlyph.vue';
 import ThemeToggle from '@/components/common/ThemeToggle.vue';
 import BrandLogo from '@/components/common/BrandLogo.vue';
-import LiquidButton from '@/components/liquid/LiquidButton.vue';
-import LiquidSurface from '@/components/liquid/LiquidSurface.vue';
 import { SITE_CONFIG } from '@/utils/baseConfig';
 import { checkLoginStatus } from '@/api/auth';
 import { fetchGuestPlans, getCommConfig } from '@/api/shop';
 import { formatLandingPlans } from './landing-plans.mjs';
 
+const emit = defineEmits(['loaded']);
 const route = useRoute(), router = useRouter();
 const signedIn = checkLoginStatus();
 const accountPath = signedIn ? '/dashboard' : '/login';
@@ -198,10 +196,6 @@ async function loadCurrency() {
 }
 function sectionLocation(id) { return { path: '/landing', query: route.query, hash: `#${id}` }; }
 function sectionHref(id) { return router.resolve(sectionLocation(id)).href; }
-function navigateTo(event, path) {
-  event.preventDefault();
-  router.push(path);
-}
 function navigateSection(event, id) {
   if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
@@ -219,8 +213,13 @@ function scrollToRouteHash() {
   const id = route.hash.slice(1);
   if (sections.some(section => section.id === id)) nextTick(() => scrollTo(id));
 }
-onMounted(() => { loadPlans(); loadCurrency(); scrollToRouteHash(); });
+onMounted(() => {
+  loadPlans();
+  loadCurrency();
+  scrollToRouteHash();
+  emit('loaded');
+});
 watch(() => route.hash, scrollToRouteHash, { flush: 'post' });
 </script>
 
-<style src="./navy-glow-landing.css"></style>
+<style src="./landing.css"></style>

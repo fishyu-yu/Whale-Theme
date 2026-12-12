@@ -62,7 +62,6 @@
 
       <div class="language-dropdown" v-if="isOpen" ref="dropdown" @keydown.esc.stop="closeFromKeyboard">
 
-        <LiquidList :selected="currentLanguage">
         <button
 
           v-for="lang in languages"
@@ -72,8 +71,6 @@
           class="language-item"
 
           type="button"
-
-          :data-liquid-option="lang.code"
 
           :aria-pressed="currentLanguage === lang.code"
 
@@ -88,7 +85,6 @@
           <span class="lang-name">{{ lang.name }}</span>
 
         </button>
-        </LiquidList>
 
       </div>
 
@@ -107,7 +103,6 @@ import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import { setLanguage } from '@/i18n';
-import LiquidList from '@/components/liquid/LiquidList.vue';
 
 
 import vnFlag from '@/assets/i18N/VN.svg';
@@ -131,7 +126,6 @@ import irFlag from '@/assets/i18N/IR.svg';
 export default {
 
   name: 'LanguageSelector',
-  components: { LiquidList },
 
   setup() {
 
@@ -427,7 +421,7 @@ export default {
 
   cursor: pointer;
 
-  transition: all 0.3s ease;
+  transition: background-color 120ms linear, color 120ms linear;
 
   padding: 6px;
 
@@ -443,7 +437,7 @@ export default {
 
     border-color: var(--theme-color);
 
-    transform: translateY(-2px);
+
 
     box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
 
@@ -557,7 +551,7 @@ export default {
 
   cursor: pointer;
 
-  transition: all 0.2s ease;
+  transition: background-color 120ms linear, color 120ms linear;
 
   white-space: nowrap;
 
@@ -643,60 +637,10 @@ export default {
 
 
 
-.fade-enter-active,
-
-.fade-leave-active {
-
-  transition: opacity 0.3s ease, transform 0.3s ease;
-
+.fade-enter-active, .fade-leave-active,
+.flag-fade-enter-active, .flag-fade-leave-active {
+  transition: opacity 100ms linear;
 }
-
-
-
-.fade-enter-from,
-
-.fade-leave-to {
-
-  opacity: 0;
-
-  transform: translateY(-10px);
-
-}
-
-
-
-.flag-fade-enter-active,
-
-.flag-fade-leave-active {
-
-  transition: opacity 0.3s ease, transform 0.3s ease;
-
-}
-
-
-
-.flag-fade-enter-from {
-
-  opacity: 0;
-
-  transform: scale(0.8);
-
-}
-
-
-
-.flag-fade-leave-to {
-
-  opacity: 0;
-
-  transform: scale(1.2);
-
-}
-
-
-
-@media (max-width: 576px) {
-
-}
-
+.fade-enter-from, .fade-leave-to,
+.flag-fade-enter-from, .flag-fade-leave-to { opacity: 0; }
 </style>

@@ -80,7 +80,7 @@ import { useTheme } from '@/composables/useTheme';
 
 import DomainAuthAlert from '@/components/common/DomainAuthAlert.vue';
 
-import LandingPage from './LandingPage.vue';
+import LandingPage from './ImmersiveLandingPage.vue';
 
 
 

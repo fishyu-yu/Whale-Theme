@@ -165,11 +165,10 @@
               <span>{{ $t('payment.payment_method') }}</span>
             </div>
             
-            <LiquidList class="payment-methods" :selected="selectedMethod" v-if="!loading.methods">
+            <div class="payment-methods" v-if="!loading.methods">
               <button
                 class="payment-method-item"
                 type="button"
-                :data-liquid-option="method.id"
                 :aria-pressed="selectedMethod === method.id"
                 v-for="method in paymentMethods" 
                 :key="method.id" 
@@ -191,7 +190,7 @@
                   <IconCircle v-else />
                 </span>
               </button>
-            </LiquidList>
+            </div>
             
             <!-- 支付方式骨架屏 -->
             <div class="skeleton-card" v-else>
@@ -406,7 +405,6 @@
 </template>
 
 <script>
-import LiquidList from '@/components/liquid/LiquidList.vue';
 import { ref, reactive, onMounted, computed, onBeforeUnmount, nextTick, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useToast } from '@/composables/useToast';
@@ -437,7 +435,6 @@ import { detectBrowser } from '@/utils/baseConfig';
 export default {
   name: 'PaymentView',
   components: {
-    LiquidList,
     IconCheck,
     IconX,
     IconCreditCard,
@@ -1294,34 +1291,30 @@ export default {
   .payment-methods {
     .payment-method-item {
       display: flex;
+      width: 100%;
       align-items: center;
-      padding: 15px;
-      border-radius: 10px;
+      gap: 12px;
+      padding: 14px;
       margin-bottom: 12px;
-      cursor: pointer;
-      transition: all 0.3s ease;
       border: 1px solid var(--border-color);
-      
-      &:hover {
-        border-color: rgba(var(--theme-color-rgb), 0.5);
-        background-color: rgba(var(--theme-color-rgb), 0.05);
-        transform: translateY(-2px);
+      border-radius: var(--whale-inset-radius);
+      text-align: start;
+
+      @media (hover: hover) and (pointer: fine) {
+        &:hover { background: var(--whale-tint); }
       }
-      
       &.active {
-        border-color: var(--theme-color);
-        background-color: rgba(var(--theme-color-rgb), 0.1);
-        transform: translateY(-2px);
-        box-shadow: 0 4px 15px rgba(var(--theme-color-rgb), 0.15);
+        border-color: var(--text-color);
+        background: var(--whale-tint);
       }
-      
+
       .method-icon {
         width: 40px;
         height: 40px;
         display: flex;
         align-items: center;
         justify-content: center;
-        margin-right: 15px;
+        flex-shrink: 0;
         color: var(--theme-color);
         
         img {
@@ -1332,6 +1325,8 @@ export default {
       }
       
       .method-details {
+        display: grid;
+        overflow-wrap: anywhere;
         flex: 1;
         min-width: 0;
         

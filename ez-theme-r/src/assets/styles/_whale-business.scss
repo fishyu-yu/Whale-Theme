@@ -10,11 +10,11 @@ body#whale-portal :is(.shop-inner, .docs-inner, .profile-inner, .orders-inner) {
 body#whale-portal :is(.dashboard-card, .plan-card, .doc-item, .order-card, .profile-card, .order-table-container, .payment-container .section-wrapper, .order-confirm-container .order-summary, .account-container .stats-card) {
   border: 1px solid var(--border-color);
   border-radius: var(--whale-radius);
-  background: var(--whale-glass);
-  box-shadow: var(--whale-glass-shadow);
+  background: var(--whale-surface);
+  box-shadow: var(--whale-shadow);
   backdrop-filter: var(--whale-blur);
 }
-body#whale-portal :is(.dashboard-card, .plan-card, .doc-item):hover { transform: none; box-shadow: var(--whale-glass-shadow); }
+body#whale-portal :is(.dashboard-card, .plan-card, .doc-item):hover { transform: none; box-shadow: var(--whale-shadow); }
 body#whale-portal :is(.welcome-card, .payment-container .title-card) { backdrop-filter: none; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; margin-bottom: 27px; }
 body#whale-portal :is(.welcome-card, .payment-container .title-card):hover { box-shadow: none; }
 body#whale-portal :is(.welcome-card, .payment-container .title-card) .card-header { padding: 0; border: 0; background: none; margin: 0 0 8px; }
@@ -33,22 +33,19 @@ body#whale-portal :is(.welcome-card, .payment-container .title-card) .card-body 
 
 body#whale-portal :is(.profile-card, .dashboard-card:not(.welcome-card, .title-card), .order-confirm-container .plan-card) .card-title,
 body#whale-portal .order-confirm-container .section-title { font-size: 16px; line-height: 1.5; }
-body#whale-portal .order-confirm-container .period-cards .liquid-list__selection { border-radius: var(--whale-inset-radius); }
 
 body#whale-portal .shop-container {
   .plans-wrapper { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
   .plan-card { width: auto; padding: clamp(17px, 2.4vw, 28px); overflow: hidden; }
-  .plan-card.liquid-surface { backdrop-filter: none; background: none; border-color: transparent; box-shadow: none; }
-  .plan-card > .liquid-surface__content { display: flex; flex-direction: column; flex: 1; }
-  .plan-purchase,
-  .plan-purchase .liquid-action__render,
-  .plan-purchase .liquid-control { width: 100%; }
+  .plan-purchase { width: 100%; }
   .plan-filters { margin: 12px 0 22px; }
   .plan-card :is(.card-header, .card-body) { padding: 0; background: none; border: 0; }
   .plan-card .card-title { font-size: 16px; color: var(--text-color); overflow-wrap: anywhere; }
   .plan-card .card-header { margin-bottom: 0; gap: 8px; flex-wrap: wrap; }
   .plan-card .card-body { padding-top: 0; }
-  .plan-card .card-badge { font-size: 12px; border-radius: var(--whale-pill); padding: 3px 8px; box-shadow: none; }
+  .plan-card .card-badge { background: var(--whale-tint); color: var(--text-color); font-size: 12px; border-radius: var(--whale-pill); padding: 3px 8px; box-shadow: none; }
+  .card-badge.stock-warning { color: var(--warning-color); }
+  .card-badge.stock-danger { color: var(--error-color); }
   .period-tag {
     padding: 5px 8px;
     font-size: 12px;
@@ -78,7 +75,10 @@ body#whale-portal .plan-selection-tip .tip-icon { width: 16px; height: 16px; col
 
 body#whale-portal .docs-container > .docs-inner > .welcome-card { display: none; }
 body#whale-portal .docs-header { flex-direction: column; align-items: stretch; gap: 20px; margin-bottom: 24px; }
-.docs-search { max-width: 600px; }
+.docs-search { position: relative; max-width: 600px; }
+.docs-search .whale-input { padding-inline-end: 46px; }
+.docs-search input::-webkit-search-cancel-button { display: none; }
+.docs-search button { position: absolute; inset: 0 0 0 auto; color: var(--text-color); display: grid; place-items: center; width: 44px; }
 body#whale-portal .docs-container .doc-item { padding: clamp(15px, 2.7vw, 24px); margin: 0; border-radius: var(--whale-inset-radius); }
 body#whale-portal .docs-container .doc-title { font-size: 16px; }
 body#whale-portal .docs-container .doc-date { font-size: 12px; color: var(--secondary-text-color); }
@@ -88,3 +88,9 @@ body#whale-portal .docs-container .doc-items { display: flex; flex-direction: co
 
 @media (max-width: 910px) { body#whale-portal .shop-container .plans-wrapper { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 620px) { body#whale-portal .shop-container .plans-wrapper { grid-template-columns: minmax(0, 1fr); } }
+
+body#whale-portal :is(.period-card, .period-tag, .withdraw-method):is(:hover, .active) {
+  transform: none;
+  box-shadow: none;
+}
+body#whale-portal :is(.suffix-option, .select-dropdown .select-option) { display: block; width: 100%; }

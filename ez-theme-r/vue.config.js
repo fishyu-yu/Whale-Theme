@@ -97,12 +97,10 @@ module.exports = defineConfig({
 
     if (isProd) {
       const licenses = {
-        'liquid-glass.txt': ['@zakisheriff/liquid-glass', '../LICENSE'],
-        'liquid-glass-notices.md': ['@zakisheriff/liquid-glass', '../THIRD_PARTY_NOTICES.md'],
-        'react.txt': ['react', 'LICENSE'],
-        'react-dom.txt': ['react-dom', 'LICENSE'],
-        'scheduler.txt': ['scheduler', 'LICENSE'],
-        'tabler-icons.txt': ['@tabler/icons-react/package.json', 'LICENSE'],
+        'tabler-icons.txt': ['@tabler/icons-vue/package.json', 'LICENSE'],
+        'dompurify.txt': ['dompurify', '../LICENSE'],
+        'qrcode.txt': ['qrcode', '../license'],
+        'dijkstrajs.txt': ['dijkstrajs', 'LICENSE.md'],
       };
       config.plugins.push({
         apply(compiler) {

@@ -29,7 +29,7 @@
     </div>
 
 
-    <LiquidSurface class="auth-card">
+    <div class="auth-card">
 
       <div class="auth-header">
 
@@ -66,19 +66,7 @@
 
             <IconMail class="input-icon" />
 
-            <LiquidInput
-
-              type="email"
-
-              id="email"
-
-              class-name="auth-glass-field"
-
-              v-model="formData.email"
-
-              :placeholder="$t('auth.emailPlaceholder')"
-
-            />
+            <input type="email" id="email" class="whale-input" v-model="formData.email" :placeholder="$t('auth.emailPlaceholder')" />
 
           </div>
 
@@ -97,19 +85,7 @@
 
               <IconCode class="input-icon" />
 
-              <LiquidInput
-
-                type="text"
-
-                id="verificationCode"
-
-                class-name="auth-glass-field"
-
-                v-model="formData.verificationCode"
-
-                :placeholder="$t('auth.codePlaceholder')"
-
-              />
+              <input type="text" id="verificationCode" class="whale-input" v-model="formData.verificationCode" :placeholder="$t('auth.codePlaceholder')" />
 
             </div>
 
@@ -146,19 +122,7 @@
 
             <IconLock class="input-icon" />
 
-            <LiquidInput
-
-              :type="showPassword ? 'text' : 'password'"
-
-              id="newPassword"
-
-              class-name="auth-glass-field"
-
-              v-model="formData.newPassword"
-
-              :placeholder="$t('auth.newPasswordPlaceholder')"
-
-            />
+            <input :type="showPassword ? 'text' : 'password'" id="newPassword" class="whale-input" v-model="formData.newPassword" :placeholder="$t('auth.newPasswordPlaceholder')" />
 
             <div class="password-toggle" @click="showPassword = !showPassword">
 
@@ -183,19 +147,7 @@
 
             <IconLock class="input-icon" />
 
-            <LiquidInput
-
-              :type="showConfirmPassword ? 'text' : 'password'"
-
-              id="confirmPassword"
-
-              class-name="auth-glass-field"
-
-              v-model="formData.confirmPassword"
-
-              :placeholder="$t('auth.confirmPasswordPlaceholder')"
-
-            />
+            <input :type="showConfirmPassword ? 'text' : 'password'" id="confirmPassword" class="whale-input" v-model="formData.confirmPassword" :placeholder="$t('auth.confirmPasswordPlaceholder')" />
 
             <div class="password-toggle" @click="showConfirmPassword = !showConfirmPassword">
 
@@ -212,13 +164,7 @@
         </div>
 
 
-        <LiquidButton
-          class="auth-submit"
-          type="submit"
-          variant="filled"
-          :label="$t(loading ? 'common.loading' : 'common.resetPassword')"
-          :disabled="loading || !formData.email || !formData.verificationCode || !formData.newPassword || !formData.confirmPassword || !configLoaded"
-        />
+        <button class="whale-button whale-button-primary auth-submit" type="submit" :disabled="loading || !formData.email || !formData.verificationCode || !formData.newPassword || !formData.confirmPassword || !configLoaded">{{ $t(loading ? 'common.loading' : 'common.resetPassword') }}</button>
 
       </form>
 
@@ -240,7 +186,7 @@
 
       </div>
 
-    </LiquidSurface>
+    </div>
 
 
     <!-- 验证码弹窗 -->
@@ -270,9 +216,6 @@
 
 
 <script>
-import LiquidSurface from '@/components/liquid/LiquidSurface.vue';
-import LiquidButton from '@/components/liquid/LiquidButton.vue';
-import LiquidInput from '@/components/liquid/LiquidInput.vue';
 
 import { reactive, ref, onMounted } from 'vue';
 import { useCaptcha } from '@/composables/useCaptcha';
@@ -321,9 +264,6 @@ export default {
   name: 'ForgotPasswordView',
 
   components: {
-    LiquidSurface,
-    LiquidButton,
-    LiquidInput,
 
     ThemeToggle,
 

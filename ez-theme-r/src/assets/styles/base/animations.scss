@@ -4,15 +4,10 @@
 
 @use "./variables.scss" as *;
 
-/* 页面过渡动画辅助类 */
-.page-transitioning {
-  overflow: hidden;
-}
-
 /* 全局过渡动画 */
 .slide-fade-enter-active,
 .slide-fade-leave-active {
-  transition: opacity 0.4s ease;
+  transition: opacity 150ms linear;
 }
 
 .slide-fade-enter-from,
@@ -23,7 +18,7 @@
 /* 内容块过渡动画 */
 .content-fade-enter-active,
 .content-fade-leave-active {
-  transition: opacity 0.3s;
+  transition: opacity 150ms linear;
 }
 
 .content-fade-enter-from,
@@ -33,11 +28,11 @@
 
 /* 弹出动画 */
 .pop-enter-active {
-  animation: pop-in 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+  animation: pop-in 160ms cubic-bezier(.22, 1, .36, 1) forwards;
 }
 
 .pop-leave-active {
-  animation: pop-out 0.2s forwards;
+  animation: pop-out 100ms linear forwards;
 }
 
 @keyframes pop-in {

@@ -1,17 +1,18 @@
-# Git 与发版约定
+# 开发与发布
 
-## 分支和提交
+在最新 `main` 上建立开发分支。根目录负责转发命令和验证安装包，应用代码、依赖和测试都放在 `ez-theme-r/`。从 [上游](docs/UPSTREAM.md) 同步时记录提交和手动合并内容。
 
-- `main` 保存可构建的版本。开发分支使用 `feat/简短名称`、`fix/简短名称` 或 `docs/简短名称`。
-- 提交信息采用 `类型: 简短说明`，例如 `fix: 修复验证码弹窗关闭状态`。常用类型为 `feat`、`fix`、`docs`、`test`、`refactor`、`chore`。
-- 提交源码、锁文件、测试及必要素材；不要提交 `node_modules/`、`dist/`、`.output/`、`release/`、`.qa/`、密钥或本地环境文件。`ez-theme-r/.env.production` 是不含密钥的构建配置，作为例外纳入版本控制。
-- `ez-theme-r/` 已作为普通目录纳入本仓库。上游基线由 `ez-theme-r/UPSTREAM.md` 记录；更新上游时先记录新提交哈希和合并说明。
+## 改动检查
 
-## 发版
+- 初次安装运行 `npm --prefix ez-theme-r ci --ignore-scripts`。修改页面后运行 `npm test`，再按 [验收清单](docs/TESTING.md) 检查交互。
+- 保留源码、锁文件、所需素材和许可。依赖、构建产物、临时测试文件和密钥不进入提交。仓库中的 `ez-theme-r/.env.production` 只保留公开构建参数。
+- 修改文档路径时同步检查 `ez-theme-r/scripts/package-xboard.cjs` 与 `scripts/verify-package.mjs`。发布包沿用 README.WHALE.md、CHANGELOG.WHALE.md 和 UPSTREAM.md 文件名。
 
-1. 更新根目录与 `ez-theme-r/` 的 `package.json`、对应锁文件、`ez-theme-r/CHANGELOG.WHALE.md` 和 `RELEASE_NOTES.md`，保持版本一致。
-2. 运行 `npm --prefix ez-theme-r ci --ignore-scripts` 和 `npm run release`，核对 `release/SHA256SUMS.txt`。
-3. 提交并推送 `main`。为同一提交创建并推送 `v<版本号>` 标签，例如 `v2.1.6`。
-4. GitHub Actions 在每次推送和手动运行时提供可下载的构建产物；版本标签会自动创建 GitHub Release，附上安装 ZIP 和 SHA-256 文件。
+## 主题发版
 
-GitHub 仓库需要启用 Actions，且允许工作流使用 `GITHUB_TOKEN` 创建 Release。安装包内容由 `scripts/verify-package.mjs` 检查；实际 Xboard 站点仍需按主题说明完成集成验证。
+1. 同步根目录和 `ez-theme-r/` 的 package.json 与对应锁文件版本。更新 [变更记录](CHANGELOG.md) 与 [发布说明](RELEASE_NOTES.md)。
+2. 在仓库根目录运行 `npm run release`。核对 ZIP、版本、默认外观和 SHA-256。
+3. 提交 PR，在检查通过后合并。核对合并提交的构建结果，为该提交推送与包版本一致的 `v<版本号>` 标签。
+4. [GitHub Actions](.github/workflows/release.yml) 在 PR、主分支推送和手动运行时构建，在版本标签推送时创建正式 Release。下载发布附件，对照随附的 SHA256SUMS.txt 核验。可选后端补丁单独打包。
+
+发布到 GitHub 后，实际站点安装和生产验收仍需单独完成。

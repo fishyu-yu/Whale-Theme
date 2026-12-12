@@ -267,7 +267,7 @@
 
               <div class="setting-toggle">
 
-                <LiquidSwitch
+                <input type="checkbox" role="switch" class="whale-switch"
                   v-model="remindExpire"
                   :aria-label="$t('profile.expireRemind')"
                   :aria-busy="updatingExpire"
@@ -291,7 +291,7 @@
 
               <div class="setting-toggle">
 
-                <LiquidSwitch
+                <input type="checkbox" role="switch" class="whale-switch"
                   v-model="remindTraffic"
                   :aria-label="$t('profile.trafficRemind')"
                   :aria-busy="updatingTraffic"
@@ -870,7 +870,6 @@
 
 
 <script setup name="UserProfile">
-import LiquidSwitch from '@/components/liquid/LiquidSwitch.vue';
 
 import {ref, computed, onMounted, watch, reactive} from 'vue';
 

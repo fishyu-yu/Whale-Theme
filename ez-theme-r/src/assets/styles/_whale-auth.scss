@@ -74,8 +74,7 @@ body#whale-portal .auth-split-right {
   background: transparent;
 }
 body#whale-portal .auth-split-right .top-toolbar { top: 12px; right: 0; }
-.auth-preferences { --liquid-fill: var(--whale-glass-strong); border-radius: var(--whale-pill); }
-.auth-preferences > .liquid-surface__content { display: flex; align-items: center; gap: 5px; padding: 4px; }
+.auth-preferences { background: var(--whale-panel); border: 1px solid var(--border-color); border-radius: var(--whale-pill); display: flex; align-items: center; gap: 5px; padding: 4px; }
 body#whale-portal .auth-preferences :is(.theme-toggle, .language-btn) {
   background: transparent;
   border-color: transparent;
@@ -89,25 +88,19 @@ body#whale-portal .auth-split-right .auth-form-container {
   max-width: 466px;
   margin: auto;
   padding: clamp(20px, 3vw, 34px);
+  box-shadow: var(--whale-shadow);
+}
+body#whale-portal :is(.auth-form-container, .auth-card) {
+  background: var(--whale-surface);
   border: 1px solid var(--border-color);
   border-radius: var(--whale-radius);
-  background: var(--card-background);
-  box-shadow: var(--whale-glass-shadow);
+  backdrop-filter: var(--whale-blur);
 }
-body#whale-portal .auth-form-container.liquid-surface,
-body#whale-portal .auth-card.liquid-surface { background: none; box-shadow: none; border-color: transparent; }
-.auth-submit,
-.auth-submit .liquid-action__render,
-.auth-submit .liquid-control { width: 100%; }
-.auth-remember { display: flex; align-items: center; gap: 8px; font-size: 13px; }
-.auth-form .input-with-icon .auth-glass-field input { padding-inline-start: 30px; }
-.auth-form .input-with-icon:has(.password-toggle) .auth-glass-field input { padding-inline-end: 30px; }
-.auth-form .input-icon,
-.auth-form .password-toggle { z-index: 1; }
+.auth-submit { width: 100%; }
+body#whale-portal .auth-form .auth-remember { display: flex; align-items: center; gap: 8px; font-size: 13px; margin: 0; cursor: pointer; }
+.auth-form .input-with-icon .whale-input { padding-inline-start: 42px; }
+.auth-form .input-with-icon:has(.password-toggle) .whale-input { padding-inline-end: 42px; }
 .auth-form .input-icon { pointer-events: none; }
-.auth-form .auth-glass-field .lg-input__field {
-  --lg-glass-fill: color-mix(in srgb, var(--whale-glass) 48%, var(--background-color) 52%);
-}
 body#whale-portal .auth-split-right .auth-header { text-align: start; margin-bottom: 24px; }
 body#whale-portal .auth-split-right .auth-title { font-size: clamp(27px, 3vw, 39px); letter-spacing: -.02em; line-height: 1.18; margin: 0 0 8px; color: var(--text-color); text-align: start; }
 body#whale-portal .auth-split-right .auth-subtitle { font-size: 14px; line-height: 1.65; margin: 0; color: var(--secondary-text-color); }
@@ -187,7 +180,7 @@ body#whale-portal .email-suffix .suffix-dropdown {
   border: 1px solid var(--whale-control-border);
   border-radius: var(--whale-inset-radius);
   background: var(--card-background);
-  box-shadow: var(--whale-glass-shadow);
+  box-shadow: var(--whale-shadow);
 }
 body#whale-portal .email-suffix .suffix-dropdown .suffix-option { color: var(--text-color); border-radius: 9px; padding: 9px 11px; }
 body#whale-portal .email-suffix .suffix-dropdown .suffix-option.active { color: var(--whale-link); }

@@ -6,9 +6,9 @@
     </button>
     <Teleport to="body">
       <div v-if="open" :id="menuId" ref="menu" class="theme-menu" :style="position" role="menu" aria-label="选择外观" @keydown="handleKey">
-        <LiquidList :selected="appearance" role="none">
-          <button v-for="(option,index) in options" :key="option.value" :ref="el => items[index] = el" class="theme-option" type="button" role="menuitemradio" :data-liquid-option="option.value" :aria-checked="appearance === option.value" @click="choose(option.value)"><component :is="option.icon" :size="18" :stroke-width="1.7" aria-hidden="true" /><span>{{ option.label }}</span><IconCheck v-if="appearance === option.value" :size="17" aria-hidden="true" /></button>
-        </LiquidList>
+        <div role="none">
+          <button v-for="(option,index) in options" :key="option.value" :ref="el => items[index] = el" class="theme-option" type="button" role="menuitemradio" :aria-checked="appearance === option.value" @click="choose(option.value)"><component :is="option.icon" :size="18" :stroke-width="1.7" aria-hidden="true" /><span>{{ option.label }}</span><IconCheck v-if="appearance === option.value" :size="17" aria-hidden="true" /></button>
+        </div>
       </div>
     </Teleport>
   </span>
@@ -18,7 +18,6 @@
 import { ref, computed, nextTick, onMounted, onBeforeUnmount, getCurrentInstance } from 'vue';
 import { IconSun, IconMoon, IconDeviceDesktop, IconCheck } from '@tabler/icons-vue';
 import { useTheme } from '@/composables/useTheme';
-import LiquidList from '@/components/liquid/LiquidList.vue';
 const {theme,appearance,setAppearance} = useTheme();
 const open = ref(false), trigger = ref(null), menu = ref(null), items = ref([]), position = ref({});
 const menuId = 'theme-menu-' + getCurrentInstance().uid;

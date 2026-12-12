@@ -26,7 +26,7 @@
           </div>
         </div>
 
-        <LiquidSurface class="auth-form-container" v-else>
+        <div class="auth-form-container" v-else>
           <div class="auth-header">
             <router-link class="auth-logo" to="/landing" aria-label="返回首页">
               <BrandLogo :src="SITE_CONFIG.logoUrl" />
@@ -40,14 +40,7 @@
               <label for="email">{{ $t('common.email') }} <span class="required">*</span></label>
               <div class="input-with-icon">
                 <IconMail class="input-icon" />
-                <LiquidInput
-                  type="email"
-                  id="email"
-                  v-model="formData.email"
-                  class-name="auth-glass-field"
-                  :placeholder="$t('auth.emailPlaceholder')"
-                  required
-                />
+                <input type="email" id="email" v-model="formData.email" class="whale-input" :placeholder="$t('auth.emailPlaceholder')" required />
               </div>
               <div v-if="errors.email" class="error-message">{{ errors.email }}</div>
             </div>
@@ -56,14 +49,7 @@
               <label for="password">{{ $t('common.password') }} <span class="required">*</span></label>
               <div class="input-with-icon">
                 <IconLock class="input-icon" />
-                <LiquidInput
-                  :type="showPassword ? 'text' : 'password'"
-                  id="password"
-                  v-model="formData.password"
-                  class-name="auth-glass-field"
-                  :placeholder="$t('auth.passwordPlaceholder')"
-                  required
-                />
+                <input :type="showPassword ? 'text' : 'password'" id="password" v-model="formData.password" class="whale-input" :placeholder="$t('auth.passwordPlaceholder')" required />
                 <div class="password-toggle" @click="showPassword = !showPassword">
                   <IconEye v-if="!showPassword" />
                   <IconEyeOff v-else />
@@ -74,23 +60,17 @@
 
             <div class="form-options">
               <div class="remember-me">
-                <div class="auth-remember">
-                  <LiquidSwitch v-model="formData.rememberMe" :aria-label="$t('common.rememberMe')" />
+                <label class="auth-remember">
+                  <input type="checkbox" role="switch" class="whale-switch" v-model="formData.rememberMe" :aria-label="$t('common.rememberMe')" />
                   <span aria-hidden="true">{{ $t('common.rememberMe') }}</span>
-                </div>
+                </label>
               </div>
               <router-link to="/forgot-password" class="forgot-password">
                 {{ $t('common.forgotPassword') }}
               </router-link>
             </div>
 
-            <LiquidButton
-              class="auth-submit"
-              type="submit"
-              variant="filled"
-              :label="$t(loading ? 'common.loading' : 'common.login')"
-              :disabled="loading"
-            />
+            <button class="whale-button whale-button-primary auth-submit" type="submit" :disabled="loading">{{ $t(loading ? 'common.loading' : 'common.login') }}</button>
           </form>
 
           <div class="auth-footer">
@@ -110,7 +90,7 @@
               {{ $t('auth.createAccount') }}
             </router-link>
           </div>
-        </LiquidSurface>
+        </div>
       </div>
     </div>
 
@@ -132,10 +112,6 @@
 </template>
 
 <script>
-import LiquidSurface from '@/components/liquid/LiquidSurface.vue';
-import LiquidSwitch from '@/components/liquid/LiquidSwitch.vue';
-import LiquidButton from '@/components/liquid/LiquidButton.vue';
-import LiquidInput from '@/components/liquid/LiquidInput.vue';
 import { ref, reactive, onMounted, onBeforeUnmount, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
@@ -160,10 +136,6 @@ import ThirdPartyLogin from '../components/ThirdPartyLogin.vue';
 export default {
   name: 'LoginView',
   components: {
-    LiquidSurface,
-    LiquidSwitch,
-    LiquidButton,
-    LiquidInput,
     BrandLogo,
     AuthPreferences,
     IconMail,

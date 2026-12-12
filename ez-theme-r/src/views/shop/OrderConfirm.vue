@@ -56,7 +56,7 @@
 
           <!-- 套餐信息卡片 - 骨架屏 -->
 
-          <div class="plan-card glassmorphism" v-if="loading.plan">
+          <div class="plan-card" v-if="loading.plan">
 
             <div class="skeleton-card">
 
@@ -82,7 +82,7 @@
 
           <!-- 套餐信息卡片 - 实际内容 -->
 
-          <div class="plan-card glassmorphism" v-else-if="plan">
+          <div class="plan-card" v-else-if="plan">
 
             <div class="card-header">
 
@@ -160,7 +160,7 @@
 
               <!-- 周期卡片 -->
 
-              <LiquidList class="period-cards" :selected="selectedPriceType" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 15px; width: 100%;">
+              <div class="period-cards" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 15px; width: 100%;">
 
                 <button
 
@@ -170,7 +170,6 @@
 
                   class="period-card"
                   type="button"
-                  :data-liquid-option="type"
                   :aria-pressed="selectedPriceType === type"
 
                   :class="{ 'active': selectedPriceType === type }"
@@ -195,7 +194,7 @@
 
                 </button>
 
-              </LiquidList>
+              </div>
 
             </div>
 
@@ -321,7 +320,7 @@
 
 
 
-            <div class="order-summary glassmorphism">
+            <div class="order-summary">
 
               <!-- 骨架屏 -->
 
@@ -465,7 +464,6 @@
 
 
 <script>
-import LiquidList from '@/components/liquid/LiquidList.vue';
 
 import { ref, reactive, onMounted, computed, nextTick, watch } from 'vue';
 
@@ -508,7 +506,6 @@ export default {
   name: 'OrderConfirm',
 
   components: {
-    LiquidList,
 
     IconCheck,
 
@@ -1737,17 +1734,6 @@ export default {
 
 
 
-    &.glassmorphism {
-
-      background-color: rgba(var(--card-background-rgb, 255, 255, 255), 0.7);
-
-      backdrop-filter: blur(20px);
-
-      -webkit-backdrop-filter: blur(20px);
-
-      will-change: backdrop-filter, background-color;
-
-    }
 
 
 
@@ -2421,15 +2407,6 @@ export default {
 
 
 
-    &.glassmorphism {
-
-      background-color: rgba(var(--card-background-rgb, 255, 255, 255), 0.7);
-
-      backdrop-filter: blur(20px);
-
-      -webkit-backdrop-filter: blur(20px);
-
-    }
 
 
 
