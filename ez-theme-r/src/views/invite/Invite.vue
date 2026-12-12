@@ -260,17 +260,20 @@
               <div v-else class="transfer-form">
                 <div class="form-group">
                   <label class="form-label">{{ $t('invite.withdraw.platform') }}</label>
-                  <div class="withdraw-methods">
+                  <LiquidList class="withdraw-methods" :selected="selectedWithdrawMethod">
                     <button
                       v-for="(method, index) in withdrawMethods"
                       :key="index"
                       class="withdraw-method"
+                      type="button"
+                      :data-liquid-option="method"
+                      :aria-pressed="selectedWithdrawMethod === method"
                       :class="{ 'active': selectedWithdrawMethod === method }"
                       @click="selectWithdrawMethod(method)"
                     >
                       {{ method }}
                     </button>
-                  </div>
+                  </LiquidList>
                 </div>
                 
                 <div class="form-group">
@@ -571,15 +574,20 @@
                   
                   <transition name="fade">
                     <div class="select-dropdown" v-if="showPageSizeDropdown">
-                      <div 
+                      <LiquidList :selected="pageSize">
+                      <button
                         v-for="size in pageSizeOptions" 
                         :key="size"
                         class="select-option"
+                        type="button"
+                        :data-liquid-option="size"
+                        :aria-pressed="size === pageSize"
                         :class="{ selected: size === pageSize }"
                         @click.stop="selectPageSize(size)"
                       >
                         {{ size }}
-                      </div>
+                      </button>
+                      </LiquidList>
                     </div>
                   </transition>
                 </div>
@@ -597,6 +605,7 @@
 </template>
 
 <script>
+import LiquidList from '@/components/liquid/LiquidList.vue';
 import { useI18n } from 'vue-i18n';
 import { ref, computed, onMounted, onUnmounted, reactive, nextTick } from 'vue';
 import { useToast } from '@/composables/useToast';
@@ -631,6 +640,7 @@ import {
 export default {
   name: 'InviteView',
   components: {
+    LiquidList,
     IconUsers,
     IconCoin,
     IconWallet,

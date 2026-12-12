@@ -29,7 +29,7 @@
     </div>
 
 
-    <div class="auth-card">
+    <LiquidSurface class="auth-card">
 
       <div class="auth-header">
 
@@ -66,13 +66,13 @@
 
             <IconMail class="input-icon" />
 
-            <input
+            <LiquidInput
 
               type="email"
 
               id="email"
 
-              class="form-control"
+              class-name="auth-glass-field"
 
               v-model="formData.email"
 
@@ -97,13 +97,13 @@
 
               <IconCode class="input-icon" />
 
-              <input
+              <LiquidInput
 
                 type="text"
 
                 id="verificationCode"
 
-                class="form-control"
+                class-name="auth-glass-field"
 
                 v-model="formData.verificationCode"
 
@@ -146,13 +146,13 @@
 
             <IconLock class="input-icon" />
 
-            <input
+            <LiquidInput
 
               :type="showPassword ? 'text' : 'password'"
 
               id="newPassword"
 
-              class="form-control"
+              class-name="auth-glass-field"
 
               v-model="formData.newPassword"
 
@@ -183,13 +183,13 @@
 
             <IconLock class="input-icon" />
 
-            <input
+            <LiquidInput
 
               :type="showConfirmPassword ? 'text' : 'password'"
 
               id="confirmPassword"
 
-              class="form-control"
+              class-name="auth-glass-field"
 
               v-model="formData.confirmPassword"
 
@@ -212,31 +212,13 @@
         </div>
 
 
-        <button
-
-          class="btn btn-primary btn-block"
-
-          :disabled="loading || !formData.email || !formData.verificationCode || !formData.newPassword || !formData.confirmPassword || !configLoaded"
-
+        <LiquidButton
+          class="auth-submit"
           type="submit"
-
-        >
-
-          <span v-if="loading" class="loading-wrapper">
-
-            <span>{{ $t('common.loading') }}</span>
-
-          </span>
-
-          <span v-else>
-
-            {{ $t('common.resetPassword') }}
-
-            <IconArrowRight class="icon-right" />
-
-          </span>
-
-        </button>
+          variant="filled"
+          :label="$t(loading ? 'common.loading' : 'common.resetPassword')"
+          :disabled="loading || !formData.email || !formData.verificationCode || !formData.newPassword || !formData.confirmPassword || !configLoaded"
+        />
 
       </form>
 
@@ -258,7 +240,7 @@
 
       </div>
 
-    </div>
+    </LiquidSurface>
 
 
     <!-- 验证码弹窗 -->
@@ -288,6 +270,9 @@
 
 
 <script>
+import LiquidSurface from '@/components/liquid/LiquidSurface.vue';
+import LiquidButton from '@/components/liquid/LiquidButton.vue';
+import LiquidInput from '@/components/liquid/LiquidInput.vue';
 
 import { reactive, ref, onMounted } from 'vue';
 import { useCaptcha } from '@/composables/useCaptcha';
@@ -311,7 +296,6 @@ import IconCode from '@/components/icons/IconCode.vue';
 
 import IconLock from '@/components/icons/IconLock.vue';
 
-import IconArrowRight from '@/components/icons/IconArrowRight.vue';
 
 import IconSend from '@/components/icons/IconSend.vue';
 
@@ -337,6 +321,9 @@ export default {
   name: 'ForgotPasswordView',
 
   components: {
+    LiquidSurface,
+    LiquidButton,
+    LiquidInput,
 
     ThemeToggle,
 
@@ -348,7 +335,6 @@ export default {
 
     IconLock,
 
-    IconArrowRight,
 
     IconSend,
 

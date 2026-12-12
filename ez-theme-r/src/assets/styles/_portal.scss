@@ -1,0 +1,124 @@
+#portal-content { scroll-margin-top: 88px; }
+.portal-header {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  padding-block: 12px 4px;
+}
+.portal-dock {
+  --liquid-fill: var(--whale-glass-strong);
+  width: var(--whale-shell-width);
+  margin-inline: auto;
+  border-radius: var(--whale-pill);
+}
+.portal-dock > .liquid-surface__content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 7px 9px 7px 18px;
+}
+.portal-brand {
+  display: flex;
+  align-items: center;
+  justify-self: start;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--text-color);
+  font-size: 17px;
+  font-weight: 720;
+  white-space: nowrap;
+}
+.portal-brand span:last-child { overflow: hidden; text-overflow: ellipsis; }
+.portal-quick__options, .portal-tools { display: flex; align-items: center; gap: 4px; }
+.portal-quick__options { --liquid-list-track-radius: var(--whale-pill); padding: 4px; }
+.portal-tools { justify-self: end; }
+.portal-quick a, .portal-menu-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding-inline: 13px;
+  min-height: 44px;
+  border-radius: var(--whale-pill);
+  color: var(--text-color);
+  font-size: 13px;
+  font-weight: 680;
+  white-space: nowrap;
+}
+.portal-quick a[aria-current="page"] { font-weight: 700; }
+.portal-menu-button:hover, .portal-menu-button[aria-expanded="true"] { background: var(--whale-tint); color: var(--whale-link); }
+.portal-menu-button { border: 1px solid var(--border-color); background: var(--card-background); }
+.portal-navigation { position: relative; }
+.portal-menu {
+  --liquid-fill: var(--lg-navigation-fill);
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(100% + 12px);
+  z-index: 2;
+  width: min(270px, calc(100vw - 42px));
+  border-radius: 20px;
+}
+.portal-menu > .liquid-surface__content { padding: 7px; max-height: calc(100vh - 110px); max-height: calc(100dvh - 110px); overflow: auto; overscroll-behavior: contain; }
+@media (min-height: 575px) {
+  .portal-menu > .liquid-surface__content { overflow: visible; }
+}
+.portal-menu a, .portal-menu .portal-logout {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 12px;
+  padding: 10px 12px;
+  min-height: 44px;
+  border-radius: 11px;
+  color: var(--text-color);
+  font-size: 14px;
+  text-align: start;
+}
+.portal-menu a[aria-current="page"] { font-weight: 700; }
+.portal-menu .portal-logout:hover { color: var(--whale-link); }
+.portal-menu .portal-logout:hover { background: var(--whale-tint); }
+.portal-menu .portal-logout { border-top: 1px solid var(--border-color); margin-top: 4px; }
+.portal-tools .theme-toggle { background: transparent; border-color: transparent; }
+.portal-tools .theme-toggle:hover { background: var(--whale-tint); }
+body#whale-portal .portal-tools .language-btn {
+  padding: 0;
+  justify-content: center;
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
+  background: transparent;
+  border-color: transparent;
+}
+.portal-tools .language-btn .language-text,
+.portal-tools .language-btn .chevron-icon { display: none; }
+.portal-tab-bar { display: none; }
+
+@media (max-width: 850px) {
+  .portal-dock > .liquid-surface__content { grid-template-columns: minmax(0, 1fr) auto; }
+  .portal-quick { display: none; }
+  .portal-tab-bar {
+    display: block;
+    position: fixed;
+    z-index: 59;
+    inset-inline: 0;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    width: min(384px, calc(100% - 24px));
+    margin-inline: auto;
+  }
+  .portal-tab-bar .lg-nav { display: grid; width: 100%; }
+  .portal-tab-bar .whale-glass-nav--unselected > .lg-track__select,
+  .portal-tab-bar .whale-glass-nav--unselected:not([data-lifted]) > .lg-track__lens { visibility: hidden; }
+  .portal-tab-bar .lg-track__item { padding-inline: 4px; }
+  .portal-tab-bar .lg-nav__label { font-size: 11px; }
+  body:has(.portal-tab-bar) .customer-service-icon { transform: translateY(-72px); }
+}
+@media (max-width: 460px) {
+  .portal-header { padding-top: 8px; }
+  .portal-dock > .liquid-surface__content { min-height: 56px; padding: 5px 6px 5px 11px; gap: 6px; }
+  .portal-brand { font-size: 14px; }
+  .portal-brand .whale-brand-logo { width: 24px; height: 24px; }
+  .portal-tools { gap: 1px; }
+  .portal-menu-button { padding-inline: 10px; }
+}

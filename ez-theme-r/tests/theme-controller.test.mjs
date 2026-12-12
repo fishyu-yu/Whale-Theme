@@ -4,7 +4,7 @@ import { createThemeController, APPEARANCE_KEY } from '../src/composables/theme-
 
 function browser({dark=false,saved={},legacy=false,blocked=false,defaultAppearance='system',noMedia=false}={}) {
   const values = new Map(Object.entries(saved)), mediaListeners = new Set(), storageListeners = new Set(), snapshots = [];
-  const classes = new Set(), variables = new Map(), rootVariables = new Map();
+  const classes = new Set(), variables = new Map(), rootVariables = new Map(), attributes = new Map();
   const media = {matches:dark};
   if (legacy) {
     media.addListener = fn=>mediaListeners.add(fn);
@@ -15,13 +15,13 @@ function browser({dark=false,saved={},legacy=false,blocked=false,defaultAppearan
   }
   const win = {addEventListener:(_,fn)=>storageListeners.add(fn),removeEventListener:(_,fn)=>storageListeners.delete(fn)};
   if (!noMedia) win.matchMedia = ()=>media;
-  const doc = {body:{classList:{toggle:(name,on)=>on?classes.add(name):classes.delete(name)},style:{setProperty:(name,value)=>variables.set(name,value)}},documentElement:{style:{setProperty:(name,value)=>rootVariables.set(name,value)}}};
+  const doc = {body:{classList:{toggle:(name,on)=>on?classes.add(name):classes.delete(name)},style:{setProperty:(name,value)=>variables.set(name,value)}},documentElement:{style:{setProperty:(name,value)=>rootVariables.set(name,value)},setAttribute:(name,value)=>attributes.set(name,value)}};
   const storage = {getItem:key=>{if(blocked)throw Error('blocked');return values.get(key)??null;},setItem:(key,value)=>{if(blocked)throw Error('blocked');values.set(key,value);}};
   const config = {defaultAppearance,light:{primaryColor:'#17191c',primaryColorRgb:'23,25,28',primaryColorHover:'#363a40',backgroundColor:'#ffffff',cardBackground:'#ffffff',textColor:'#17191c',secondaryTextColor:'#85888e',borderColor:'#eceef0',shadowColor:'#00000005'},dark:{primaryColor:'#f0f1f3',primaryColorRgb:'240,241,243',primaryColorHover:'#d6d9df',backgroundColor:'#121416',cardBackground:'#191c1f',textColor:'#f0f1f3',secondaryTextColor:'#9ca1a8',borderColor:'#2c3035',shadowColor:'#0000001a'}};
   const controller = createThemeController({config,window:win,document:doc,storage,onChange:s=>snapshots.push(s)});
   function systemChange(matches) {media.matches=matches;for(const listener of mediaListeners)listener({matches});}
   function storageChange(key,value) {if(key===null)values.clear();else if(value===null)values.delete(key);else values.set(key,value);for(const listener of storageListeners)listener({key});}
-  return {controller,values,classes,variables,rootVariables,snapshots,systemChange,storageChange,mediaListeners,storageListeners};
+  return {controller,values,classes,variables,rootVariables,attributes,snapshots,systemChange,storageChange,mediaListeners,storageListeners};
 }
 
 test('system appearance follows the device in both directions despite old cached colors',()=>{
@@ -29,9 +29,11 @@ test('system appearance follows the device in both directions despite old cached
   assert.deepEqual(b.controller.getSnapshot(),{appearance:'system',theme:'dark'});
   assert.ok(b.classes.has('dark-theme'));assert.equal(b.variables.get('--text-color'),'#f0f1f3');
   assert.equal(b.rootVariables.get('color-scheme'),'dark');
+  assert.equal(b.attributes.get('data-theme'),'dark');
   assert.equal(b.values.has(APPEARANCE_KEY),false);
   b.systemChange(false);assert.equal(b.classes.has('dark-theme'),false);
   assert.equal(b.variables.get('--background-color'),'#ffffff');assert.equal(b.rootVariables.get('color-scheme'),'light');
+  assert.equal(b.attributes.get('data-theme'),'light');
   b.systemChange(true);assert.equal(b.controller.getSnapshot().theme,'dark');
   assert.equal(b.values.get('theme'),'dark');assert.equal(b.controller.getSnapshot().appearance,'system');
 });

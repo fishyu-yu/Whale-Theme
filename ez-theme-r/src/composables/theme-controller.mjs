@@ -22,6 +22,7 @@ export function createThemeController({config, window:win, document:doc, storage
     const palette = config[theme];
     doc.body.classList.toggle('dark-theme',theme === 'dark');
     doc.documentElement.style.setProperty('color-scheme',theme);
+    doc.documentElement.setAttribute('data-theme', theme); // Liquid Glass follows the resolved preference.
     const variables = {
       '--theme-color':palette.primaryColor,'--theme-color-rgb':palette.primaryColorRgb,
       '--theme-hover-color':palette.primaryColorHover,'--primary-color-hover':palette.primaryColorHover,

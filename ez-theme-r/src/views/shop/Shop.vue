@@ -98,43 +98,12 @@
 
 
 
-      <!-- 筛选选项卡 - 设计成圆形切换按钮 -->
-
-      <div class="filter-toggle-container">
-
-        <div class="filter-toggle-wrapper">
-
-          <div
-
-            v-for="filter in filters"
-
-            :key="`${filter.value}-${currentLanguage}`"
-
-            class="filter-option"
-
-            :class="{ 'active': selectedFilter === filter.value }"
-
-            @click="setFilter(filter.value)"
-
-          >
-
-            <div class="option-icon">
-
-              <IconCircleCheck v-if="selectedFilter === filter.value" />
-
-              <IconCircle v-else />
-
-            </div>
-
-            <span class="option-text">{{ $t(`shop.filter.${filter.value}`) }}</span>
-
-          </div>
-
-        </div>
-
-      </div>
-
-
+      <LiquidChoice
+        v-model="selectedFilter"
+        class="plan-filters"
+        :options="filters"
+        :aria-label="$t('shop.title')"
+      />
 
       <!-- 套餐列表 -->
 
@@ -190,7 +159,7 @@
 
         <!-- 套餐卡片 修改内容 -->
 
-        <div class="plan-card" v-else v-for="plan in filteredPlans" :key="plan.id">
+        <LiquidSurface as="article" class="plan-card" v-else v-for="plan in filteredPlans" :key="plan.id" :intensity="3">
 
           <div class="card-header">
 
@@ -244,15 +213,19 @@
 
               <div class="supported-periods" v-if="!SHOP_CONFIG.hidePeriodTabs">
 
-                <div class="period-labels">
+                <LiquidList class="period-labels" :selected="getDisplayPriceType(plan)">
 
-                  <span
+                  <button
 
                     v-for="(price, type) in getPlanPrices(plan)"
 
                     :key="type"
 
                     class="period-tag"
+                    type="button"
+                    :data-liquid-option="type"
+                    :disabled="price === null"
+                    :aria-pressed="getDisplayPriceType(plan) === type"
 
                     :class="{
 
@@ -272,9 +245,9 @@
 
                     {{ $t(`shop.plan.price_options.${getPriceTypeKey(type)}`) }}
 
-                  </span>
+                  </button>
 
-                </div>
+                </LiquidList>
 
               </div>
 
@@ -342,29 +315,18 @@
 
 
 
-            <!-- 购买按钮 -->
-
-            <button
-
-              class="btn-purchase glassmorphism"
-
-              :class="{ 'btn-disabled': plan.capacity_limit === 0 }"
-
-              @click="purchasePlan(plan)"
-
+            <LiquidButton
+              class="plan-purchase"
+              variant="filled"
+              :icon="PurchaseIcon"
+              :label="$t(plan.capacity_limit === 0 ? 'shop.plan.sold_out_btn' : 'shop.plan.purchase')"
               :disabled="plan.capacity_limit === 0"
-
+              @activate="purchasePlan(plan)"
             >
-
-              <IconShoppingCart class="btn-icon" />
-
-              <span class="btn-text">{{ plan.capacity_limit === 0 ? $t('shop.plan.sold_out_btn') : $t('shop.plan.purchase') }}</span>
-
-            </button>
-
+              <template #fallback-icon><IconShoppingCart :size="19" aria-hidden="true" /></template>
+            </LiquidButton>
           </div>
-
-        </div>
+        </LiquidSurface>
 
       </div>
 
@@ -411,6 +373,11 @@
 
 
 <script>
+import LiquidList from '@/components/liquid/LiquidList.vue';
+import LiquidSurface from '@/components/liquid/LiquidSurface.vue';
+import LiquidChoice from '@/components/liquid/LiquidChoice.vue';
+import LiquidButton from '@/components/liquid/LiquidButton.vue';
+import PurchaseIcon from '@tabler/icons-react/icons/IconShoppingCart';
 
 import { ref, reactive, onMounted, computed, watch, nextTick } from 'vue';
 
@@ -448,11 +415,7 @@ import {
 
   IconBox,
 
-  IconInfoCircle,
-
-  IconCircle,
-
-  IconCircleCheck
+  IconInfoCircle
 
 } from '@tabler/icons-vue';
 
@@ -465,6 +428,10 @@ export default {
   name: 'ShopView',
 
   components: {
+    LiquidList,
+    LiquidButton,
+    LiquidChoice,
+    LiquidSurface,
 
     IconRocket,
 
@@ -483,10 +450,6 @@ export default {
     IconBox,
 
     IconInfoCircle,
-
-    IconCircle,
-
-    IconCircleCheck,
 
     ShopPopup,
 
@@ -538,19 +501,9 @@ export default {
 
 
 
-    const filterToggle = ref(null);
-
-
-
-    const filters = [
-
-      { label: '全部', value: 'all' },
-
-      { label: '周期性', value: 'recurring' },
-
-      { label: '一次性', value: 'onetime' }
-
-    ];
+    const filters = computed(() => ['all', 'recurring', 'onetime'].map(value => ({
+      value, label: t(`shop.filter.${value}`),
+    })));
 
 
 
@@ -635,14 +588,6 @@ export default {
 
 
     const currentLanguage = computed(() => locale.value);
-
-
-
-    const setFilter = (filter) => {
-
-      selectedFilter.value = filter;
-
-    };
 
 
 
@@ -1270,12 +1215,9 @@ export default {
       parseJsonContent,
 
       purchasePlan,
-
-      filterToggle,
+      PurchaseIcon,
 
       filters,
-
-      setFilter,
 
       getPlanMainPrice,
 

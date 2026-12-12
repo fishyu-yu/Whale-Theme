@@ -46,11 +46,11 @@
         <div class="lp-experience-layout">
           <div class="lp-feature-copy">
             <p class="lp-section-description">一个清楚、顺手的账户中心。<br />订阅、客户端与用量，都有各自的位置。</p>
-            <div class="lp-tabs" role="tablist" aria-label="探索账户功能" aria-orientation="vertical">
-              <button v-for="(item,index) in experiences" :id="'lp-tab-' + item.id" :key="item.id" :ref="el => tabButtons[index] = el" type="button" role="tab" :aria-selected="activeExperience === index" :aria-controls="'lp-panel-' + item.id" :tabindex="activeExperience === index ? 0 : -1" class="lp-tab" @click="activeExperience = index" @keydown="handleTabKey($event,index)">
+            <LiquidList class="lp-tabs" :selected="activeExperience" role="tablist" aria-label="探索账户功能" aria-orientation="vertical">
+              <button v-for="(item,index) in experiences" :id="'lp-tab-' + item.id" :key="item.id" :ref="el => tabButtons[index] = el" type="button" role="tab" :aria-selected="activeExperience === index" :aria-controls="'lp-panel-' + item.id" :tabindex="activeExperience === index ? 0 : -1" class="lp-tab" :data-liquid-option="index" @click="activeExperience = index" @keydown="handleTabKey($event,index)">
                 <component :is="item.icon" :size="21" :stroke-width="1.6" /><span><strong>{{ item.title }}</strong><small>{{ item.note }}</small></span><IconArrowUpRight :size="17" />
               </button>
-            </div>
+            </LiquidList>
           </div>
           <div v-for="(item,index) in experiences" v-show="activeExperience === index" :id="'lp-panel-' + item.id" :key="item.id" class="lp-preview" role="tabpanel" :aria-labelledby="'lp-tab-' + item.id" tabindex="0">
             <div class="lp-preview-top"><span class="lp-preview-brand"><BrandLogo style="width:23px;height:23px" />{{ SITE_CONFIG.siteName }}</span><span class="lp-preview-label">功能预览</span></div>
@@ -81,6 +81,7 @@
 </template>
 
 <script setup>
+import LiquidList from '@/components/liquid/LiquidList.vue';
 import { ref, nextTick, onMounted, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { IconArrowUpRight, IconArrowDown, IconArrowUp, IconWorld, IconDeviceDesktop, IconDeviceMobile, IconPackage, IconDownload, IconActivity, IconCheck, IconLink, IconQrcode, IconDevices, IconCalendar, IconReceipt, IconDatabase, IconChartBar, IconLayoutDashboard, IconUserPlus, IconPlus } from '@tabler/icons-vue';

@@ -48,10 +48,12 @@ axios.defaults.adapter=async config=>{
   else if(path==='/user/notice/fetch')data=notices;
   else if(path==='/user/comm/config')data={currency:'CNY',currency_symbol:'¥',commission_withdraw_method:['支付宝'],commission_withdraw_limit:100};
   else if(path==='/user/telegram/getBotInfo')data=null;
-  else if(path==='/user/plan/fetch'||path==='/guest/plan/fetch')data=controlsPreview?[]:plans;
+  else if(path==='/user/plan/fetch'||path==='/guest/plan/fetch')data=controlsPreview?[]:url.searchParams.has('id')?plans.find(plan=>String(plan.id)===url.searchParams.get('id')):plans;
   else if(path==='/user/getStat')data=[0,0,0];
   else if(path==='/user/knowledge/fetch')data=url.searchParams.has('id')?docs.find(d=>String(d.id)===url.searchParams.get('id')):docs;
   else if(path==='/user/order/fetch')data=[];
+  else if(path==='/user/order/detail'&&url.searchParams.get('trade_no')==='liquid-demo')data={trade_no:'liquid-demo',status:0,period:'month_price',total_amount:1500,created_at:now,plan:plans[0]};
+  else if(path==='/user/order/getPaymentMethod')data=[{id:1,name:'示例付款方式 A'},{id:2,name:'示例付款方式 B'}];
   else if(path==='/user/ticket/fetch')data=[];
   else if(path==='/user/server/fetch')data=[];
   else if(path==='/user/coupon/fetch')data=[];
