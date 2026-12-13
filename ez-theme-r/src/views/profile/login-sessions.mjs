@@ -72,3 +72,49 @@ export function normalizeLoginSessions(data, now = Date.now()) {
     }];
   }).sort((a, b) => (b.loginTime ?? -Infinity) - (a.loginTime ?? -Infinity));
 }
+
+// Older responses can be keyed by an array index. Only explicit Xboard IDs
+// are safe to send back, and only one unambiguous marker permits bulk removal.
+export function loginSessionList(data, currentId, xboard) {
+  const rows = normalizeLoginSessions(data);
+  const readonly = { rows, targets: [], canRemoveOthers: false };
+  if (!xboard || !Array.isArray(data)) return readonly;
+  const ids = new Set();
+  for (const { id } of data) {
+    if (!(typeof id === 'string' || Number.isSafeInteger(id)) || !/^[1-9]\d*$/.test(id) || ids.has(String(id))) return readonly;
+    ids.add(String(id));
+  }
+  if (currentId !== null && currentId !== undefined) {
+    const current = rows.find(row => row.id === currentId);
+    if (!current || rows.some(row => row.current && row !== current)) return readonly;
+    current.current = true;
+  }
+  const marked = rows.filter(row => row.current);
+  if (marked.length > 1) return readonly;
+  return {
+    rows,
+    targets: rows.filter(row => !row.current),
+    canRemoveOthers: marked.length === 1 && rows.length > 1,
+  };
+}
+
+// Xboard can acknowledge a deletion even if no row was removed. Always
+// re-read the list; never expand the selection to logins created afterwards.
+export async function revokeLogins(targets, remove, refresh, stillActive) {
+  for (const row of targets) {
+    if (!stillActive()) return null;
+    if (row.current) throw new Error('Cannot revoke current session');
+    try {
+      const response = await remove(row.id);
+      if (response?.data !== true) break;
+    } catch {
+      break;
+    }
+  }
+  if (!stillActive()) return null;
+  const list = await refresh();
+  if (!stillActive()) return null;
+  const remaining = new Set(list.rows.map(row => row.id));
+  const removed = targets.filter(row => !remaining.has(row.id)).length;
+  return { list, removed };
+}

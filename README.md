@@ -1,6 +1,6 @@
 # Whale Network · Xboard 主题
 
-**2.3.0 源码** · Vue 3 · [安装与配置](docs/INSTALL.md) · [页面验收](docs/TESTING.md) · [更新记录](CHANGELOG.md)
+**2.4.0 源码** · Vue 3 · [安装与配置](docs/INSTALL.md) · [设备插件接口](docs/WHALE-DEVICES.md) · [页面验收](docs/TESTING.md) · [更新记录](CHANGELOG.md)
 
 访客可以浏览实时套餐、注册和登录。登录后可在仪表盘查看用量、导入订阅，并进入续费、订单、文档和工单页面。默认采用深色灰阶外观，支持浅色、跟随系统和减少动态效果。
 

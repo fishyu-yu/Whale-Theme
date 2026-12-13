@@ -154,16 +154,25 @@ export function getTelegramBotInfo() {
 
 
 
-export function getUserSubscribe() {
-
+export function getUserSubscribe({ devices, signal } = {}) {
   return request({
-
     url: '/user/getSubscribe',
-
-    method: 'get'
-
+    method: 'get',
+    params: devices ? { whale_devices: devices } : undefined,
+    signal,
+    quiet: Boolean(devices)
   });
+}
 
+export function removeActiveSession(id, { signal } = {}) {
+  if (typeof id !== 'string' || !/^[1-9]\d*$/.test(id)) throw new TypeError('Invalid session ID');
+  return request({
+    url: '/user/removeActiveSession',
+    method: 'post',
+    data: { session_id: id },
+    signal,
+    quiet: true
+  });
 }
 
 
