@@ -1,3 +1,4 @@
+import "./build.mjs";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, join, resolve, sep } from "node:path";
@@ -7,6 +8,7 @@ const ROOT = resolve(fileURLToPath(new URL("./public", import.meta.url)));
 const PORT = Number(process.env.PORT || 5190);
 
 const TYPES = {
+  ".pdf": "application/pdf",
   ".html": "text/html; charset=utf-8",
   ".css": "text/css; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
