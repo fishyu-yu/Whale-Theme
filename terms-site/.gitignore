@@ -1,5 +1,11 @@
 node_modules/
 .wrangler/
+/public/terms/index.html
+/public/privacy/index.html
+/public/fair-use/
+/public/en-gb/
+/public/zh-hant/
+/public/pdf/
 .DS_Store
 
 .dev.vars*
