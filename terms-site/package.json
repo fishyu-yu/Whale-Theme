@@ -5,15 +5,12 @@
   "type": "module",
   "description": "Whale Network 用户服务协议与隐私政策静态站",
   "scripts": {
-    "build": "node build.mjs",
     "dev": "node serve.mjs",
     "test": "node --test site.test.mjs",
     "deploy": "wrangler deploy",
     "preview": "wrangler dev"
   },
   "devDependencies": {
-    "opencc-js": "1.0.5",
-    "playwright-core": "1.66.0",
     "wrangler": "^4.162.0"
   }
 }
