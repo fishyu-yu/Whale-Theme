@@ -30,7 +30,10 @@
           <dl class="whale-details">
             <div><dt><IconCalendar :size="17" aria-hidden="true" />到期日期</dt><dd>{{ expiryLabel }}</dd></div>
             <div><dt><IconClock :size="17" aria-hidden="true" />流量重置</dt><dd>{{ sub.reset_day == null ? '以套餐规则为准' : `${sub.reset_day} 天后` }}</dd></div>
-            <div><dt><IconDevices :size="17" aria-hidden="true" />设备限制</dt><dd>{{ sub.device_limit ? `${sub.device_limit} 台设备` : '不限设备' }}</dd></div>
+            <div><dt><IconDevices :size="17" aria-hidden="true" />设备限制</dt><dd>{{ Number(sub.device_limit) > 0 ? `${sub.device_limit} 台设备` : '不限设备' }}</dd></div>
+            <div v-if="online"><dt><IconWorld :size="17" aria-hidden="true" />近 5 分钟活跃 IP</dt>
+              <dd><router-link class="device-link" to="/profile?section=devices">{{ online.count }} 个 · 查看详情 <IconArrowUpRight :size="15" aria-hidden="true" /></router-link></dd>
+            </div>
           </dl>
           <router-link class="whale-detail-link" to="/trafficlog">查看流量明细 <IconArrowUpRight :size="16" aria-hidden="true" /></router-link>
         </template>
@@ -94,12 +97,14 @@
 
 <script setup>
 import { nextTick, ref, computed, onMounted, onBeforeUnmount } from 'vue';
-import { IconX, IconArrowUpRight, IconChevronRight, IconPackage, IconCalendar, IconClock, IconDevices, IconDownload, IconWallet, IconUsers, IconRefresh, IconBook, IconLifebuoy, IconLock, IconUser, IconBell } from '@tabler/icons-vue';
+import { IconWorld, IconX, IconArrowUpRight, IconChevronRight, IconPackage, IconCalendar, IconClock, IconDevices, IconDownload, IconWallet, IconUsers, IconRefresh, IconBook, IconLifebuoy, IconLock, IconUser, IconBell } from '@tabler/icons-vue';
 import QRCode from 'qrcode';
 import DOMPurify from 'dompurify';
-import { getUserInfo, getSubscribe, getNotices, getUserConfig } from '@/api/dashboard';
+import { getUserInfo, getNotices, getUserConfig } from '@/api/dashboard';
 import { formatTraffic, formatDate } from '@/utils/formatters';
-import { SITE_CONFIG } from '@/utils/baseConfig';
+import { SITE_CONFIG, PROFILE_CONFIG, isXboard } from '@/utils/baseConfig';
+import { getUserSubscribe } from '@/api/user';
+import { deviceSummary } from '@/utils/whale-devices.mjs';
 import { useToast } from '@/composables/useToast';
 import WhaleDialog from '@/components/common/WhaleDialog.vue';
 import { trafficUsage, cents } from './portal-data.mjs';
@@ -109,6 +114,8 @@ const user = ref({}), sub = ref({}), notices = ref([]), busy = ref(true), error 
 const currency = ref('¥'), bannerVisible = ref(true);
 const importOpen = ref(false), noticeOpen = ref(false), qr = ref(''), qrError = ref(''), activeNotice = ref(null);
 const { showToast } = useToast();
+const includeDevices = isXboard() && PROFILE_CONFIG.showRecentDevices;
+const online = computed(() => includeDevices ? deviceSummary(sub.value.whale_devices) : null);
 const usage = computed(() => trafficUsage(sub.value));
 const expired = computed(() => !!sub.value.expired_at && sub.value.expired_at * 1000 < Date.now());
 const expiryLabel = computed(() => sub.value.expired_at ? formatDate(sub.value.expired_at) : '长期有效');
@@ -119,7 +126,7 @@ async function load() {
   const current = ++revision;
   busy.value = true;
   error.value = '';
-  const results = await Promise.allSettled([getUserInfo(), getSubscribe(), getNotices(), getUserConfig()]);
+  const results = await Promise.allSettled([getUserInfo(), getUserSubscribe({ devices: includeDevices ? 'summary' : undefined }), getNotices(), getUserConfig()]);
   if (!live || current !== revision) return;
   if (results[0].status === 'rejected' || results[1].status === 'rejected') {
     error.value = '账户信息暂时无法加载，请检查网络后重试。';
@@ -159,3 +166,7 @@ function dismissBanner() {
 onMounted(load);
 onBeforeUnmount(() => { live = false; });
 </script>
+
+<style scoped>
+.device-link { display: inline-flex; align-items: center; gap: 4px; color: var(--whale-link); text-decoration: underline; text-underline-offset: 3px; }
+</style>

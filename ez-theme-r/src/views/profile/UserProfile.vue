@@ -453,7 +453,7 @@
 
 
 
-        <LoginDevices v-if="PROFILE_CONFIG.showRecentDevices" />
+        <LoginDevices v-if="PROFILE_CONFIG.showRecentDevices" ref="loginDevices" :initial-devices="initialDevices" :same-login="sameLogin" />
 
         <DeleteAccount :userInfo="userInfo" />
 
@@ -922,11 +922,12 @@ import useToast from '@/hooks/useToast';
 
 import { reloadMessages } from '@/i18n';
 
-import { AUTH_CONFIG, DASHBOARD_CONFIG, PROFILE_CONFIG } from '@/utils/baseConfig';
+import { AUTH_CONFIG, DASHBOARD_CONFIG, PROFILE_CONFIG, isXboard } from '@/utils/baseConfig';
 import IconCode from "@/components/icons/IconCode.vue";
 import IconSend from "@/components/icons/IconSend.vue";
 import { isValidEmail } from '@/utils/validators';
-import { changeEmailReq, sendEmailVerify } from "@/api/auth";
+import { deviceDetails } from '@/utils/whale-devices.mjs';
+import { changeEmailReq, sendEmailVerify, captureLoginGuard } from "@/api/auth";
 import DeleteAccount from "./components/DeleteAccount.vue";
 import BalanceCard from "./components/BalanceCard.vue";
 import LoginDevices from "./components/LoginDevices.vue";
@@ -968,6 +969,9 @@ const remindExpire = ref(false);
 const remindTraffic = ref(false);
 
 const subscriptionUrl = ref('');
+const sameLogin = captureLoginGuard();
+const initialDevices = ref(null);
+const loginDevices = ref(null);
 
 const showEmaildModal = ref(false);
 
@@ -1214,7 +1218,9 @@ const fetchSubscribeInfo = async () => {
 
   try {
 
-    const response = await getUserSubscribe();
+    const devices = isXboard() && PROFILE_CONFIG.showRecentDevices ? 'detail' : undefined;
+    const response = await getUserSubscribe({ devices });
+    initialDevices.value = devices && sameLogin() ? deviceDetails(response?.data?.whale_devices) : null;
 
     if (response && response.data) {
 
@@ -1453,6 +1459,7 @@ const changePassword = async () => {
     if (response && response.data) {
 
       success(t('profile.passwordChanged'));
+      loginDevices.value?.reload();
 
 
 

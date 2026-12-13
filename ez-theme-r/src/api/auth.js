@@ -263,6 +263,19 @@ export function getUserInfo() {
 }
 
 
+// A second tab may replace the login while a confirmation dialog is open.
+export function captureLoginGuard() {
+  const read = () => {
+    try {
+      return localStorage.getItem('auth_data') || getCookie('auth_data') || window.authDataInStorage;
+    } catch {
+      return null;
+    }
+  };
+  const original = read();
+  return () => original === read() && (Boolean(original) || (process.env.NODE_ENV === 'development' && window.WHALE_DEMO === true));
+}
+
 // A sign-out must work locally even if the panel or its session patch is
 // unavailable. Capture only this login's bearer token before clearing it.
 export function revokeCurrentLogin() {

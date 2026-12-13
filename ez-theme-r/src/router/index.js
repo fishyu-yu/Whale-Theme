@@ -667,6 +667,7 @@ const router = createRouter({
 
     // The landing page scrolls its anchors after mounting inside the body scroller.
     if (to.name === 'Landing' && to.hash) return false;
+    if (to.name === 'Profile' && to.query.section === 'devices') return false;
     return { top: 0 };
 
   }
